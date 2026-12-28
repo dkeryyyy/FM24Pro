@@ -1,0 +1,205 @@
+{
+  "panels/team/fmpro team instructions mini overview.xml": {
+    "from": "8a9c2a54cb2c8e4f26b3397721ac51e31b48e2cc6ebda596646488dabed2104f",
+    "to": "7589f5e10b234a267de624955fb32aef1caa50f659c9da838df73808772e6cd2",
+    "edits": [
+      [
+        5,
+        6,
+        [
+          "  <container class=\"main_contrast_box\" id=\"fmS8\" red_replacement=\"style_background\" appearance=\"boxes/main/contrast/paper\">\n"
+        ]
+      ],
+      [
+        7,
+        10,
+        [
+          "    <!-- Reserve the viewport on the first layout, before either tactic summary has text. -->\n",
+          "    <layout class=\"arrange_vertical_attachment\" layout=\"148,-1\" offset=\"0\" gap=\"2\" />\n",
+          "    <layout class=\"stick_to_sides_attachment\" alignment=\"horizontal\" inset=\"5\" apply_to_children=\"true\" />\n",
+          "    <container id=\"StMe\" height=\"148\">\n",
+          "      <layout class=\"arrange_vertical_attachment\" layout=\"-1,2,-1\" offset=\"0\" gap=\"0\" />\n",
+          "      <layout class=\"stick_to_sides_attachment\" alignment=\"horizontal\" inset=\"0\" apply_to_children=\"true\" />\n"
+        ]
+      ],
+      [
+        11,
+        12,
+        [
+          "        <attachment_group class=\"vertical_arrange\" vertical_alignment=\"top\" vertical_gap=\"0\" vertical_offset=\"5\" />\n"
+        ]
+      ],
+      [
+        23,
+        24,
+        [
+          "        <attachment_group class=\"vertical_arrange\" vertical_alignment=\"top\" vertical_offset=\"5\" horizontal_offset=\"0\" />\n"
+        ]
+      ],
+      [
+        27,
+        28,
+        [
+          "        <widget class=\"mentality_table_popup_button\" id=\"ment\" auto_size=\"vertical\" height=\"32\" vertical_offset=\"0\" focus_appearance=\"buttons/subtle/flex/button_controller\">\n"
+        ]
+      ],
+      [
+        34,
+        35,
+        [
+          "        <widget class=\"popup_button\" id=\"menP\" hidden=\"true\" select_event=\"SeMe\" auto_size=\"vertical\" height=\"32\" vertical_offset=\"0\" focus_appearance=\"buttons/subtle/flex/button_controller\">\n"
+        ]
+      ],
+      [
+        43,
+        44,
+        [
+          "    <container class=\"scrolling_box\" id=\"fmVP\" hidden=\"false\">\n"
+        ]
+      ],
+      [
+        46,
+        47,
+        [
+          "        <container class=\"inner_box_no_margin\" id=\"inpC\" hidden=\"false\">\n"
+        ]
+      ],
+      [
+        80,
+        81,
+        [
+          "        <container class=\"inner_box_no_margin\" id=\"ouPC\" hidden=\"false\">\n"
+        ]
+      ]
+    ]
+  },
+  "panels/tactics/fmpro match out of possession card.xml": {
+    "from": "e0e3fbf5870401109f13f4eef330ecaba0eec826c5a99d736ce7e26e1725800e",
+    "to": "bb85961523e6594640da16f67ebe018cd86f6dba8beadc622fe12a46ce39a28e",
+    "edits": [
+      [
+        11,
+        12,
+        [
+          "    <container class=\"main_contrast_box_no_margin\" id=\"bcIM\" height=\"50\">\n"
+        ]
+      ],
+      [
+        23,
+        26,
+        [
+          "            <container class=\"main_contrast_box_no_margin\" id=\"rldB\">\n",
+          "              <layout class=\"stick_to_sides_attachment\" alignment=\"all\" inset=\"0\" apply_to_children=\"true\" />\n",
+          "              <widget class=\"role_duty_popup_button_mini\" id=\"rodu\" size=\"xsmall\" auto_size=\"none\" secondary_icon=\"icons/custom/misc/small down\" alignment=\"centre\" disabled_colour=\"faded white\">\n",
+          "                <animation class=\"scale_animation\" animation_id=\"extd\" duration=\"0.15\" trigger_id=\"hidden\" trigger_value=\"false\" start_value=\"1.0,0.0\" end_value=\"1.0,1.0\" centre_point=\"0.0, 0.0\" delay_widget_hide=\"false\" />\n",
+          "              </widget>\n",
+          "            </container>\n"
+        ]
+      ],
+      [
+        83,
+        83,
+        [
+          "  <container>\n",
+          "    <layout class=\"arrange_vertical_attachment\" layout=\"-1, 2\" offset=\"0\" gap=\"0\" />\n",
+          "    <layout class=\"stick_to_sides_attachment\" alignment=\"horizontal\" inset=\"0\" apply_to_children=\"true\" />\n",
+          "    <layout class=\"stick_to_sides_attachment\" alignment=\"all\" inset=\"0\" />\n",
+          "    <container>\n",
+          "      <widget class=\"position_role_duty_suitability_pie\" id=\"prdF\" width=\"12\" height=\"12\" scale_picture=\"true\">\n",
+          "        <layout class=\"stick_to_sides_attachment\" alignment=\"left\" inset=\"3\" />\n",
+          "        <layout class=\"stick_to_sides_attachment\" alignment=\"top\" inset=\"18\" />\n",
+          "      </widget>\n",
+          "    </container>\n",
+          "    <container class=\"spacer\" id=\"kitz\" />\n",
+          "  </container>\n"
+        ]
+      ]
+    ]
+  },
+  "panels/tactics/tactics icon info panel overview match.xml": {
+    "from": "dc85d1bd1901880cf98a7eb9765a272f8eb5ec5852312eb3ec83feea300845b4",
+    "to": "a6c5c3488fb3e6643c2e647a3c0fd6432d6b1fc2681eafdf09db4699157b8ef1",
+    "edits": [
+      [
+        11,
+        12,
+        [
+          "    <container class=\"main_contrast_box_no_margin\" id=\"bcIM\" height=\"50\">\n"
+        ]
+      ],
+      [
+        23,
+        26,
+        [
+          "            <container class=\"main_contrast_box_no_margin\" id=\"rldB\">\n",
+          "              <layout class=\"stick_to_sides_attachment\" alignment=\"all\" inset=\"0\" apply_to_children=\"true\" />\n",
+          "              <widget class=\"role_duty_popup_button_mini\" id=\"rodu\" size=\"xsmall\" auto_size=\"none\" secondary_icon=\"icons/custom/misc/small down\" alignment=\"centre\" disabled_colour=\"faded white\">\n",
+          "                <animation class=\"scale_animation\" animation_id=\"extd\" duration=\"0.15\" trigger_id=\"hidden\" trigger_value=\"false\" start_value=\"1.0,0.0\" end_value=\"1.0,1.0\" centre_point=\"0.0, 0.0\" delay_widget_hide=\"false\" />\n",
+          "              </widget>\n",
+          "            </container>\n"
+        ]
+      ],
+      [
+        83,
+        83,
+        [
+          "  <container>\n",
+          "    <layout class=\"arrange_vertical_attachment\" layout=\"-1, 2\" offset=\"0\" gap=\"0\" />\n",
+          "    <layout class=\"stick_to_sides_attachment\" alignment=\"horizontal\" inset=\"0\" apply_to_children=\"true\" />\n",
+          "    <layout class=\"stick_to_sides_attachment\" alignment=\"all\" inset=\"0\" />\n",
+          "    <container>\n",
+          "      <widget class=\"position_role_duty_suitability_pie\" id=\"prdF\" width=\"12\" height=\"12\" scale_picture=\"true\">\n",
+          "        <layout class=\"stick_to_sides_attachment\" alignment=\"left\" inset=\"3\" />\n",
+          "        <layout class=\"stick_to_sides_attachment\" alignment=\"top\" inset=\"18\" />\n",
+          "      </widget>\n",
+          "    </container>\n",
+          "    <container class=\"spacer\" id=\"kitz\" />\n",
+          "  </container>\n"
+        ]
+      ]
+    ]
+  },
+  "panels/tactics/tactics icon info panel overview.xml": {
+    "from": "667d516f98a2efa48aa0210fbc0ab45c6a54bbeea1427eee0ad11cdbca0ebc22",
+    "to": "5e60a749e7dcf9db7068f728471d6b17810008751026406e7ae16ecb96738786",
+    "edits": [
+      [
+        16,
+        17,
+        [
+          "    <container class=\"main_contrast_box_no_margin\" id=\"bcIM\" height=\"50\">\n"
+        ]
+      ],
+      [
+        28,
+        31,
+        [
+          "            <container class=\"main_contrast_box_no_margin\" id=\"rldB\">\n",
+          "              <layout class=\"stick_to_sides_attachment\" alignment=\"all\" inset=\"0\" apply_to_children=\"true\" />\n",
+          "              <widget class=\"role_duty_popup_button_mini\" id=\"rodu\" size=\"xsmall\" auto_size=\"none\" secondary_icon=\"icons/custom/misc/small down\" alignment=\"centre\" disabled_colour=\"faded white\">\n",
+          "                <animation class=\"scale_animation\" animation_id=\"extd\" duration=\"0.15\" trigger_id=\"hidden\" trigger_value=\"false\" start_value=\"1.0,0.0\" end_value=\"1.0,1.0\" centre_point=\"0.0, 0.0\" delay_widget_hide=\"false\" />\n",
+          "              </widget>\n",
+          "            </container>\n"
+        ]
+      ],
+      [
+        88,
+        88,
+        [
+          "  <container>\n",
+          "    <layout class=\"arrange_vertical_attachment\" layout=\"-1, 2\" offset=\"0\" gap=\"0\" />\n",
+          "    <layout class=\"stick_to_sides_attachment\" alignment=\"horizontal\" inset=\"0\" apply_to_children=\"true\" />\n",
+          "    <layout class=\"stick_to_sides_attachment\" alignment=\"all\" inset=\"0\" />\n",
+          "    <container>\n",
+          "      <widget class=\"position_role_duty_suitability_pie\" id=\"prdF\" width=\"12\" height=\"12\" scale_picture=\"true\">\n",
+          "        <layout class=\"stick_to_sides_attachment\" alignment=\"left\" inset=\"3\" />\n",
+          "        <layout class=\"stick_to_sides_attachment\" alignment=\"top\" inset=\"18\" />\n",
+          "      </widget>\n",
+          "    </container>\n",
+          "    <container class=\"spacer\" id=\"kitz\" />\n",
+          "  </container>\n"
+        ]
+      ]
+    ]
+  }
+}

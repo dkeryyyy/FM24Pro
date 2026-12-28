@@ -1,0 +1,80 @@
+阶段	职责	标识	动图路径（不含扩展名）	特征一	图标一	特征二	图标二
+有球	靠前中后卫	AdvancedCentreBack	graphics/ui animations/role/fm27_ip_advancedcentreback	前提到后腰位置	graphics/icons/fmpro/role traits/game-concepts-moves-up.png	更富表现	graphics/icons/fmpro/role traits/game-concepts-expressive.png
+有球	前场组织核心	AdvancedPlaymaker	graphics/ui animations/role/fm27_ip_advancedplaymaker	寻找阵型线之间的空当	graphics/icons/fmpro/role traits/game-concepts-finds-space-between-lines.png	更富表现	graphics/icons/fmpro/role traits/game-concepts-expressive.png
+有球	靠前边翼卫	AdvancedWingBack	graphics/ui animations/role/fm27_ip_advancedwingback	向前压上	graphics/icons/fmpro/role traits/game-concepts-gets-further-forward.png	抱紧边路	graphics/icons/fmpro/role traits/game-concepts-moves-wide.png
+有球	前腰	AttackingMidfielder	graphics/ui animations/role/fm27_ip_attackingmidfielder	寻找阵型线之间的空当	graphics/icons/fmpro/role traits/game-concepts-finds-space-between-lines.png	门前威胁	graphics/icons/fmpro/role traits/game-concepts-goal-threat.png
+有球	出球中后卫	BallPlayingCentreBack	graphics/ui animations/role/fm27_ip_ballplayingcentreback	更富表现	graphics/icons/fmpro/role traits/game-concepts-expressive.png	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png
+有球	出球门将	BallPlayingGoalkeeper	graphics/ui animations/role/fm27_ip_ballplayinggoalkeeper	更富表现	graphics/icons/fmpro/role traits/game-concepts-expressive.png	自由游走	graphics/icons/fmpro/role traits/game-concepts-freedom_of_movement.png
+有球	全能中场	BoxToBoxMidfielder	graphics/ui animations/role/fm27_ip_boxtoboxmidfielder	前提到前腰位置	graphics/icons/fmpro/role traits/game-concepts-moves-up.png	门前威胁	graphics/icons/fmpro/role traits/game-concepts-goal-threat.png
+有球	全能组织核心	BoxToBoxPlaymaker	graphics/ui animations/role/fm27_ip_boxtoboxplaymaker	前提到前腰位置	graphics/icons/fmpro/role traits/game-concepts-moves-up.png	创造性威胁	graphics/icons/fmpro/role traits/game-concepts-creative-threat.png
+有球	中前卫	CentralMidfielder	graphics/ui animations/role/fm27_ip_centralmidfielder				
+有球	中后卫	CentreBack	graphics/ui animations/role/fm27_ip_centreback	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png		
+有球	中锋	CentreForward	graphics/ui animations/role/fm27_ip_centreforward	门前威胁	graphics/icons/fmpro/role traits/game-concepts-goal-threat.png		
+有球	肋部前锋	ChannelForward	graphics/ui animations/role/fm27_ip_channelforward	跑肋部空间接球	graphics/icons/fmpro/role traits/game-concepts-runs-into-channels.png	门前威胁	graphics/icons/fmpro/role traits/game-concepts-goal-threat.png
+有球	肋部中场	ChannelMidfielder	graphics/ui animations/role/fm27_ip_channelmidfielder	跑肋部空间接球	graphics/icons/fmpro/role traits/game-concepts-runs-into-channels.png	创造性威胁	graphics/icons/fmpro/role traits/game-concepts-creative-threat.png
+有球	拖后前锋	DeepLyingForward	graphics/ui animations/role/fm27_ip_deeplyingforward	回撤找空当	graphics/icons/fmpro/role traits/game-concepts-moves-down.png	连线	graphics/icons/fmpro/role traits/game-concepts-links-play.png
+有球	拖后组织核心	DeepLyingPlaymaker	graphics/ui animations/role/fm27_ip_deeplyingplaymaker	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	更富表现	graphics/icons/fmpro/role traits/game-concepts-expressive.png
+有球	后腰	DefensiveMidfielder	graphics/ui animations/role/fm27_ip_defensivemidfielder	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	小心谨慎	graphics/icons/fmpro/role traits/game-concepts-careful.png
+有球	伪九号	FalseNine	graphics/ui animations/role/fm27_ip_falsenine	回撤到前腰位置	graphics/icons/fmpro/role traits/game-concepts-moves-down.png	连线	graphics/icons/fmpro/role traits/game-concepts-links-play.png
+有球	前场自由人	FreeRole	graphics/ui animations/role/fm27_ip_freerole	更富表现	graphics/icons/fmpro/role traits/game-concepts-expressive.png	创造性威胁	graphics/icons/fmpro/role traits/game-concepts-creative-threat.png
+有球	边后卫	FullBack	graphics/ui animations/role/fm27_ip_fullback	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	抱紧边路	graphics/icons/fmpro/role traits/game-concepts-moves-wide.png
+有球	门将	Goalkeeper	graphics/ui animations/role/fm27_ip_goalkeeper				
+有球	拖后后腰	HalfBack	graphics/ui animations/role/fm27_ip_halfback	回撤到中后卫位置	graphics/icons/fmpro/role traits/game-concepts-moves-down.png	小心谨慎	graphics/icons/fmpro/role traits/game-concepts-careful.png
+有球	内锋	InsideForward	graphics/ui animations/role/fm27_ip_insideforward	往内移动	graphics/icons/fmpro/role traits/game-concepts-moves-inside.png	门前威胁	graphics/icons/fmpro/role traits/game-concepts-goal-threat.png
+有球	内收型边后卫	InsideFullBack	graphics/ui animations/role/fm27_ip_insidefullback	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	内收到中后卫位置	graphics/icons/fmpro/role traits/game-concepts-moves-inside.png
+有球	内收型边翼卫	InsideWingBack	graphics/ui animations/role/fm27_ip_insidewingback	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	内收到后腰位置	graphics/icons/fmpro/role traits/game-concepts-moves-inside.png
+有球	内收型边锋	InsideWinger	graphics/ui animations/role/fm27_ip_insidewinger	往内移动	graphics/icons/fmpro/role traits/game-concepts-moves-inside.png	创造性威胁	graphics/icons/fmpro/role traits/game-concepts-creative-threat.png
+有球	中场组织核心	MidfieldPlaymaker	graphics/ui animations/role/fm27_ip_midfieldplaymaker	更富表现	graphics/icons/fmpro/role traits/game-concepts-expressive.png	创造性威胁	graphics/icons/fmpro/role traits/game-concepts-creative-threat.png
+有球	防守型中后卫	NoNonsenseCentreBack	graphics/ui animations/role/fm27_ip_nononsensecentreback	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	小心谨慎	graphics/icons/fmpro/role traits/game-concepts-careful.png
+有球	纯扑救型门将	NoNonsenseGoalkeeper	graphics/ui animations/role/fm27_ip_nononsensegoalkeeper	小心谨慎	graphics/icons/fmpro/role traits/game-concepts-careful.png	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png
+有球	套边中后卫	OverlappingCentreBack	graphics/ui animations/role/fm27_ip_overlappingcentreback	向前压上	graphics/icons/fmpro/role traits/game-concepts-gets-further-forward.png	抱紧边路	graphics/icons/fmpro/role traits/game-concepts-moves-wide.png
+有球	组织型边翼卫	PlaymakingWingBack	graphics/ui animations/role/fm27_ip_playmakingwingback	内收到后腰位置	graphics/icons/fmpro/role traits/game-concepts-moves-inside.png	更富表现	graphics/icons/fmpro/role traits/game-concepts-expressive.png
+有球	组织型边锋	PlaymakingWinger	graphics/ui animations/role/fm27_ip_playmakingwinger	往内移动	graphics/icons/fmpro/role traits/game-concepts-moves-inside.png	更富表现	graphics/icons/fmpro/role traits/game-concepts-expressive.png
+有球	抢点型前锋	Poacher	graphics/ui animations/role/fm27_ip_poacher	坚守最后防线	graphics/icons/fmpro/role traits/game-concepts-plays-on-the-last-line.png	门前威胁	graphics/icons/fmpro/role traits/game-concepts-goal-threat.png
+有球	二前锋	SecondStriker	graphics/ui animations/role/fm27_ip_secondstriker	前提到前锋位置	graphics/icons/fmpro/role traits/game-concepts-moves-up.png	门前威胁	graphics/icons/fmpro/role traits/game-concepts-goal-threat.png
+有球	站桩中锋	TargetForward	graphics/ui animations/role/fm27_ip_targetforward	坚守最后防线	graphics/icons/fmpro/role traits/game-concepts-plays-on-the-last-line.png	连线	graphics/icons/fmpro/role traits/game-concepts-links-play.png
+有球	边中前卫	WideCentralMidfielder	graphics/ui animations/role/fm27_ip_widecentralmidfielder	往边路游走	graphics/icons/fmpro/role traits/game-concepts-moves-wide.png		
+有球	边中后卫	WideCentreBack	graphics/ui animations/role/fm27_ip_widecentreback	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	抱紧边路	graphics/icons/fmpro/role traits/game-concepts-moves-wide.png
+有球	边前锋	WideForward	graphics/ui animations/role/fm27_ip_wideforward	抱紧边路	graphics/icons/fmpro/role traits/game-concepts-moves-wide.png	门前威胁	graphics/icons/fmpro/role traits/game-concepts-goal-threat.png
+有球	边前卫	WideMidfielder	graphics/ui animations/role/fm27_ip_widemidfielder	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	抱紧边路	graphics/icons/fmpro/role traits/game-concepts-stays-wide.png
+有球	边翼卫	WingBack	graphics/ui animations/role/fm27_ip_wingback	向前压上	graphics/icons/fmpro/role traits/game-concepts-gets-further-forward.png	抱紧边路	graphics/icons/fmpro/role traits/game-concepts-moves-wide.png
+有球	边锋	Winger	graphics/ui animations/role/fm27_ip_winger	抱紧边路	graphics/icons/fmpro/role traits/game-concepts-moves-wide.png	创造性威胁	graphics/icons/fmpro/role traits/game-concepts-creative-threat.png
+无球	前腰	OPAttackingMidfielder	graphics/ui animations/role/fm27_oop_opattackingmidfielder				
+无球	中前卫	OPCentralMidfielder	graphics/ui animations/role/fm27_oop_opcentralmidfielder				
+无球	中路支点前腰	OPCentralOutletAttackingMidfielder	graphics/ui animations/role/fm27_oop_opcentraloutletattackingmidfielder	保持高位	graphics/icons/fmpro/role traits/game-concepts-stays-high.png	防守反击	graphics/icons/fmpro/role traits/game-concepts-counter-attacks.png
+无球	中路支点中锋	OPCentralOutletCentreForward	graphics/ui animations/role/fm27_oop_opcentraloutletcentreforward	保持高位	graphics/icons/fmpro/role traits/game-concepts-stays-high.png	防守反击	graphics/icons/fmpro/role traits/game-concepts-counter-attacks.png
+无球	中后卫	OPCentreBack	graphics/ui animations/role/fm27_oop_opcentreback				
+无球	中锋	OPCentreForward	graphics/ui animations/role/fm27_oop_opcentreforward				
+无球	补位型中后卫	OPCoveringCentreBack	graphics/ui animations/role/fm27_oop_opcoveringcentreback	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	谨慎	graphics/icons/fmpro/role traits/game-concepts-cautious.png
+无球	补位型边中后卫	OPCoveringWideCentreBack	graphics/ui animations/role/fm27_oop_opcoveringwidecentreback	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	谨慎	graphics/icons/fmpro/role traits/game-concepts-cautious.png
+无球	后腰	OPDefensiveMidfielder	graphics/ui animations/role/fm27_oop_opdefensivemidfielder				
+无球	回撤型后腰	OPDroppingDefensiveMidfielder	graphics/ui animations/role/fm27_oop_opdroppingdefensivemidfielder	回撤到中后卫位置	graphics/icons/fmpro/role traits/game-concepts-moves-down.png		
+无球	边后卫	OPFullBack	graphics/ui animations/role/fm27_oop_opfullback				
+无球	门将	OPGoalkeeper	graphics/ui animations/role/fm27_oop_opgoalkeeper				
+无球	固守型边后卫	OPHoldingFullBack	graphics/ui animations/role/fm27_oop_opholdingfullback	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	谨慎	graphics/icons/fmpro/role traits/game-concepts-cautious.png
+无球	固守型边翼卫	OPHoldingWingBack	graphics/ui animations/role/fm27_oop_opholdingwingback	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	谨慎	graphics/icons/fmpro/role traits/game-concepts-cautious.png
+无球	内收型支点边锋	OPInsideOutletWinger	graphics/ui animations/role/fm27_oop_opinsideoutletwinger	保持高位	graphics/icons/fmpro/role traits/game-concepts-stays-high.png	防守反击	graphics/icons/fmpro/role traits/game-concepts-counter-attacks.png
+无球	门线型门将	OPLineKeeper	graphics/ui animations/role/fm27_oop_oplinekeeper	保持站位线	graphics/icons/fmpro/role traits/game-concepts-gk-stays-on-line.png	被动	graphics/icons/fmpro/role traits/game-concepts-rushing-out.png
+无球	压迫型中前卫	OPPressingCentralMidfielder	graphics/ui animations/role/fm27_oop_oppressingcentralmidfielder	前提	graphics/icons/fmpro/role traits/game-concepts-moves-up.png	果断型	graphics/icons/fmpro/role traits/game-concepts-pace.png
+无球	压迫型后腰	OPPressingDefensiveMidfielder	graphics/ui animations/role/fm27_oop_oppressingdefensivemidfielder	前提	graphics/icons/fmpro/role traits/game-concepts-moves-up.png	果断型	graphics/icons/fmpro/role traits/game-concepts-pace.png
+无球	压迫型边后卫	OPPressingFullBack	graphics/ui animations/role/fm27_oop_oppressingfullback	前提	graphics/icons/fmpro/role traits/game-concepts-moves-up.png	果断型	graphics/icons/fmpro/role traits/game-concepts-pace.png
+无球	压迫型边翼卫	OPPressingWingBack	graphics/ui animations/role/fm27_oop_oppressingwingback	前提	graphics/icons/fmpro/role traits/game-concepts-moves-up.png	果断型	graphics/icons/fmpro/role traits/game-concepts-pace.png
+无球	屏障型中前卫	OPScreeningCentralMidfielder	graphics/ui animations/role/fm27_oop_opscreeningcentralmidfielder	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	谨慎	graphics/icons/fmpro/role traits/game-concepts-cautious.png
+无球	屏障型后腰	OPScreeningDefensiveMidfielder	graphics/ui animations/role/fm27_oop_opscreeningdefensivemidfielder	坚守位置	graphics/icons/fmpro/role traits/game-concepts-holds-position.png	谨慎	graphics/icons/fmpro/role traits/game-concepts-cautious.png
+无球	游走支点前腰	OPSplittingOutletAttackingMidfielder	graphics/ui animations/role/fm27_oop_opsplittingoutletattackingmidfielder	保持高位	graphics/icons/fmpro/role traits/game-concepts-stays-high.png	防守反击	graphics/icons/fmpro/role traits/game-concepts-counter-attacks.png
+无球	游走支点中锋	OPSplittingOutletCentreForward	graphics/ui animations/role/fm27_oop_opsplittingoutletcentreforward	保持高位	graphics/icons/fmpro/role traits/game-concepts-stays-high.png	防守反击	graphics/icons/fmpro/role traits/game-concepts-counter-attacks.png
+无球	阻截型中后卫	OPStoppingCentreBack	graphics/ui animations/role/fm27_oop_opstoppingcentreback	上前	graphics/icons/fmpro/role traits/game-concepts-steps-out.png	果断型	graphics/icons/fmpro/role traits/game-concepts-pace.png
+无球	阻截型边中后卫	OPStoppingWideCentreBack	graphics/ui animations/role/fm27_oop_opstoppingwidecentreback	上前	graphics/icons/fmpro/role traits/game-concepts-steps-out.png	果断型	graphics/icons/fmpro/role traits/game-concepts-pace.png
+无球	清道夫门将	OPSweeperKeeper	graphics/ui animations/role/fm27_oop_opsweeperkeeper	主动上前	graphics/icons/fmpro/role traits/game-concepts-gk-comes-off-line.png	主动	graphics/icons/fmpro/role traits/game-concepts-cautious.png
+无球	回追型前腰	OPTrackingAttackingMidfielder	graphics/ui animations/role/fm27_oop_optrackingattackingmidfielder	回撤	graphics/icons/fmpro/role traits/game-concepts-tracks-back.png	支援防守	graphics/icons/fmpro/role traits/game-concepts-supports-defence.png
+无球	回追型中锋	OPTrackingCentreForward	graphics/ui animations/role/fm27_oop_optrackingcentreforward	回撤	graphics/icons/fmpro/role traits/game-concepts-tracks-back.png	支援防守	graphics/icons/fmpro/role traits/game-concepts-supports-defence.png
+无球	回追型边前卫	OPTrackingWideMidfielder	graphics/ui animations/role/fm27_oop_optrackingwidemidfielder	回撤	graphics/icons/fmpro/role traits/game-concepts-tracks-back.png	支援防守	graphics/icons/fmpro/role traits/game-concepts-supports-defence.png
+无球	回追型边锋	OPTrackingWinger	graphics/ui animations/role/fm27_oop_optrackingwinger	回撤	graphics/icons/fmpro/role traits/game-concepts-tracks-back.png	支援防守	graphics/icons/fmpro/role traits/game-concepts-supports-defence.png
+无球	边中后卫	OPWideCentreBack	graphics/ui animations/role/fm27_oop_opwidecentreback				
+无球	边路补位型中前卫	OPWideCoverCentralMidfielder	graphics/ui animations/role/fm27_oop_opwidecovercentralmidfielder	保护两翼	graphics/icons/fmpro/role traits/game-concepts-moves-wide.png		
+无球	边路补位型后腰	OPWideCoverDefensiveMidfielder	graphics/ui animations/role/fm27_oop_opwidecoverdefensivemidfielder	保护两翼	graphics/icons/fmpro/role traits/game-concepts-moves-wide.png		
+无球	边前卫	OPWideMidfielder	graphics/ui animations/role/fm27_oop_opwidemidfielder				
+无球	边路支点边前卫	OPWideOutletWideMidfielder	graphics/ui animations/role/fm27_oop_opwideoutletwidemidfielder	保持高位	graphics/icons/fmpro/role traits/game-concepts-stays-high.png	防守反击	graphics/icons/fmpro/role traits/game-concepts-counter-attacks.png
+无球	边路支点边锋	OPWideOutletWinger	graphics/ui animations/role/fm27_oop_opwideoutletwinger	保持高位	graphics/icons/fmpro/role traits/game-concepts-stays-high.png	防守反击	graphics/icons/fmpro/role traits/game-concepts-counter-attacks.png
+无球	边翼卫	OPWingBack	graphics/ui animations/role/fm27_oop_opwingback				
+无球	边锋	OPWinger	graphics/ui animations/role/fm27_oop_opwinger				

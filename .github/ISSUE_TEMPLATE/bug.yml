@@ -1,0 +1,58 @@
+name: 报告问题
+description: 安装失败、双战术板、职责、比赛事件、训练、读档或性能问题
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先查找相似问题。疑似存档异常时停止覆盖原件。请勿上传存档、完整日志、账号资料或游戏文件。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行平台
+      options:
+        - Windows x64
+        - macOS Apple 芯片
+        - 其他，请在下方说明
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: 补丁版本、游戏完整版本、购买渠道和系统版本
+      placeholder: "例如 v0.1.0 / 24.4.2+2081827 / Epic / Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 出现在哪里
+      options:
+        - 保存、重读或存档异常
+        - 崩溃、卡死或模拟很慢
+        - 进球、红牌、比分或事件改变
+        - 安装、启动、更新或卸载
+        - 双战术板、球员指令、职责或换人
+        - 资料页、对比、规划或训练
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 如何出现
+      description: 请按顺序描述。注明首次进入还是切页后出现、是否有其他皮肤或补丁。比赛问题请写比赛分钟、换人、判罚和赛后事件。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 预期、实际结果和发生频率
+      description: 能提供一次完整观察就有帮助，不必冒险重复触发。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 可选的截图或报错摘要
+      description: 请遮盖用户名、本机路径、登录参数和私人信息。

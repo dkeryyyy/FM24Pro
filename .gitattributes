@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.def text eol=crlf
+*.png binary
+*.gif binary
+*.jsb binary
+*.jpg binary
+*.mp4 binary

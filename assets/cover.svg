@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 206" width="1200" height="206" role="img" aria-labelledby="title">
+<title id="title">FM24Pro · 一套首发，两种阵型</title>
+<defs>
+  <linearGradient id="bg" x1="0" x2="1" y1=".5" y2="1"><stop stop-color="#071516"/><stop offset="1" stop-color="#123e36"/></linearGradient>
+  <pattern id="grain" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#9bddba" opacity=".18"/></pattern>
+  <pattern id="bars" width="13" height="20" patternUnits="userSpaceOnUse" patternTransform="skewX(-25)"><path d="M0 0V20" stroke="#c4fa5b" stroke-width="6"/></pattern>
+</defs>
+<rect width="1200" height="206" fill="url(#bg)"/><rect width="1200" height="206" fill="url(#grain)"/>
+<g transform="translate(829 103) rotate(-18)" fill="none" stroke="#a5d7b7" stroke-width="1.5" opacity=".34">
+  <path d="M-340 -192 H342 V192 H-340Z M0 -192V192 M342 -125H232V125H342 M342 -58H297V58H342 M232 -62A74 74 0 0 0 232 62"/>
+  <circle r="75"/><circle r="3" fill="#a5d7b7"/><circle cx="275" r="4" fill="#a5d7b7"/>
+</g>
+<g transform="translate(618 0)" fill="none" stroke-width="3">
+  <path d="M0 154 Q90 95 153 139 S280 162 354 39" stroke="#d0fa69" stroke-dasharray="8 8"/>
+  <path d="M339 44L357 32L356 54" stroke="#d0fa69"/>
+  <path d="M320 133 Q272 25 134 53" stroke="#f5f9f8" stroke-dasharray="7 8"/>
+  <path d="M147 42L126 54L147 65" stroke="#f5f9f8"/>
+  <g stroke="#c5fb59"><circle cy="154" r="15"/><circle cy="154" r="7" fill="#c5fb59"/></g>
+  <g stroke="#fff"><circle cx="321" cy="134" r="15"/><circle cx="321" cy="134" r="7" fill="#fff"/></g>
+  <g stroke="#f5f9f8" opacity=".52"><path d="M31 54l17 17 M31 71l17 -17 M212 86l17 17 M212 103l17 -17 M438 78l17 17 M438 95l17 -17"/></g>
+</g>
+<g transform="translate(49 44)" fill="#c5fb59"><path d="M0 37L33 0H76L65 13H39L18 37ZM12 47H38L59 23H77L44 60H1Z"/></g>
+<text font-family="Helvetica Neue,Arial,sans-serif" font-weight="900" font-size="80" font-style="italic" letter-spacing="-4" x="144" y="103" fill="#f8fbf8">FM24<tspan fill="#c5fb59">Pro</tspan></text>
+<text x="54" y="162" font-family="PingFang SC,Microsoft YaHei,sans-serif" letter-spacing="2" font-weight="700" fill="#f2f7ee" font-size="29">一套首发，两种阵型</text>
+<rect x="1120" y="177" width="80" height="29" fill="url(#bars)"/>
+</svg>

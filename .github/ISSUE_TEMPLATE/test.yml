@@ -1,0 +1,29 @@
+name: 记录一次测试
+description: 分享正常运行的配置、未覆盖场景，或帮助复测一个已修复的问题
+title: "[测试] "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: 补丁版本、游戏完整版本、平台、商店和系统
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 实际完成了哪些操作
+      options:
+        - label: 全新安装或升级
+        - label: 读档后第一次进入双战术板
+        - label: 拖动球员但不手动选职责
+        - label: 比赛中改战术、换人或红牌减员
+        - label: 完整跑完一场并核对已确认事件
+        - label: 修改训练、保存副本并重读
+        - label: 卸载后检查原版和存档
+  - type: textarea
+    id: observations
+    attributes:
+      label: 结果和未覆盖的情况
+      description: 简述观察到的结果，写明其他皮肤或补丁。如有对应 Issue 请附编号。无需附存档或完整日志。
+    validations:
+      required: true
