@@ -4701,7 +4701,7 @@ int fm24_bridge_init_ex(void) {
     if (!path_len || path_len>=MAX_PATH) strcpy(loaded_path,"unknown");
     ui_probe("FPORT CORE build=%s pid=%lu loaded=%s",FM24PRO_BUILD_ID,
              (unsigned long)GetCurrentProcessId(),loaded_path);
-    diag("FM24Pro 0.1.0 build=%s",FM24PRO_BUILD_ID);
+    diag("FM24Pro 0.1.1 build=%s",FM24PRO_BUILD_ID);
     diag("MATCH source=tactics p1_override=disabled");
     diag("init: observe_only=%d logs=%d user_root=%s",
          g_st.observe_only ? 1 : 0, logs_ok ? 1 : 0, kTestRoot);
@@ -4795,7 +4795,7 @@ void fm24_bridge_shutdown(void) {
         ui_mm_end();
         ep_save();
         fm24_tactics_role_dispose(&ep_roles);
-        pe_publish(NULL,NULL,NULL);
+        pe_dispose_histories();
         if (g_st.diag)  { fclose(g_st.diag);  g_st.diag = NULL; }
         if (g_st.jsonl) { fclose(g_st.jsonl); g_st.jsonl = NULL; }
         if (g_st.calib) { fclose(g_st.calib); g_st.calib = NULL; }

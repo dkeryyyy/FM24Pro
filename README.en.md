@@ -6,7 +6,9 @@
 
 > Attack in a structured **4-2-3-1**, drop into a **strikerless 4-4-2 (dual AMs)** out of possession. Ships with **40 In Possession roles**, **39 Out of Possession roles**, **79 role demo animations**, and **26 trait icon pairs** originating from the **FM27** system. All matches are simulated live by **FM24's native match engine**—no stock game files are overwritten, and the patch can be cleanly uninstalled at any time.
 
-**v0.1.0** · Epic 24.4.2 (2081827) · [Windows Install](windows/installer/README.en.md) · [Mac Install](macos/kit/README.en.md) · [Feature Details (CN)](docs/features.md) · [Verify Download (CN)](docs/verify-download.md)
+**v0.1.1** · Epic 24.4.2 (2081827) · [Windows Install](windows/installer/README.en.md) · [Mac Install](macos/kit/README.en.md) · [Feature Details (CN)](docs/features.md) · [Verify Download (CN)](docs/verify-download.md)
+
+Seeking directly to a goal after several substitutions or positional swaps could show a different passage of play. The patch restores both teams’ out-of-possession positions and roles at the selected time. It keeps up to eight identifiable matches in memory within the same game process. Restarting the game, cache eviction or an unmatched fixture makes that history unavailable. [Changelog](CHANGELOG.md#v011)
 
 ![FM24Pro Dual-Phase Tactics Board: In Possession 4-2-3-1 (left) and Out of Possession 4-4-2 dual AMs (right)](assets/screens/tactics.jpg)
 
@@ -87,7 +89,7 @@ Beyond the tactics screen, daily squad management, scouting, and player comparis
 ## Quick Download & Install (Players)
 
 > **Do NOT click `Code → Download ZIP` or `Source code` (those are developer source archives and cannot be installed directly).**  
-> Go to **Releases → v0.1.0 → Assets**, download only the ZIP for your OS, and **extract the entire archive** (keep the `Files` folder intact).
+> Go to **Releases → v0.1.1 → Assets**, download only the ZIP for your OS, and **extract the entire archive** (keep the `Files` folder intact).
 
 This release officially supports **Epic Desktop FM24 24.4.2 (2081827)** for single-player career testing. Exit the game and back up your saves before installing.
 
@@ -98,12 +100,12 @@ This release officially supports **Epic Desktop FM24 24.4.2 (2081827)** for sing
 
 | Platform | Download (under Releases → Assets) | Detailed Guide |
 | --- | --- | --- |
-| **Windows 11 x64** | `FM24Pro-0.1.0-windows-epic-x64.zip` | [Windows Install & Uninstall](windows/installer/README.en.md) |
-| **Apple Silicon Mac** | `FM24Pro-0.1.0-macos-epic-arm64.zip` | [Mac Install & Legendary Guide](macos/kit/README.en.md) |
+| **Windows 11 x64** | `FM24Pro-0.1.1-windows-epic-x64.zip` | [Windows Install & Uninstall](windows/installer/README.en.md) |
+| **Apple Silicon Mac** | `FM24Pro-0.1.1-macos-epic-arm64.zip` | [Mac Install & Legendary Guide](macos/kit/README.en.md) |
 
 - **Windows**: Run `FM24Pro.exe` → click **Yes** and select stock `fm.exe` → confirm your FM24 User Data folder → launch FM24 from **Epic** as usual.
 - **macOS**: Sign in to Epic and import FM24 via Legendary → double-click `安装补丁.command` → launch via `启动补丁版.command`.
-- **Final step on both platforms**: Go to **Preferences → Interface → Skin**, select **FM24Pro 0.1.0**, and reload the skin.
+- **Final step on both platforms**: Go to **Preferences → Interface → Skin**, select **FM24Pro 0.1.1**, and reload the skin.
 - Checksums: [SHA-256 verification](docs/verify-download.md). Please report bugs in **Issues** (include OS, store, build, and reproduction steps—never upload saves or account credentials).
 
 ---

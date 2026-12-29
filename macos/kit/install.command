@@ -4,7 +4,8 @@ kit=${0:A:h}/Files
 source "$kit/common.zsh"
 check_mac
 check_files "$kit"
-print -r -- "FM24Pro 0.1.0   •   安装功能补丁"
+print -r -- "FM24Pro 0.1.1   •   安装功能补丁"
+previous_version_notice
 probe=0
 if [[ "${1:-}" == --check ]]; then probe=1; shift; fi
 typeset -aU found libraries
@@ -88,7 +89,7 @@ trap release_lock EXIT
 lock_root
 stage=$(/usr/bin/mktemp -d "$root/.install.XXXXXXXX")
 next="$stage/Runtime"
-new_skin="$stage/fm24pro_010"
+new_skin="$stage/fm24pro_011"
 /bin/mkdir "$next"
 "$kit/fmcheck" build "$game" "$kit" "$new_skin" -
 print "正在准备独立的运行副本，原版目录保持不变。"
@@ -114,11 +115,11 @@ if ! /bin/mv "$next" "$runtime" || ! /bin/mv "$new_skin" "$skin"; then
     if [[ -e "$runtime" ]]; then /bin/mv "$runtime" "$stage/Runtime"; fi
     if [[ -n "$previous" ]]; then
         if [[ -e "$previous/Runtime" ]]; then /bin/mv "$previous/Runtime" "$runtime"; fi
-        if [[ -e "$previous/fm24pro_010" ]]; then /bin/mv "$previous/fm24pro_010" "$skin"; fi
+        if [[ -e "$previous/fm24pro_011" ]]; then /bin/mv "$previous/fm24pro_011" "$skin"; fi
     fi
     fail "未能完成安装。请检查空间及权限。"
 fi
 print "安装成功。请保留解压后的文件夹，双击「启动补丁版.command」。"
-print "首次进入游戏请在偏好设置中选择 FM24Pro 0.1.0 并重新加载皮肤。"
+print "首次进入游戏请在偏好设置中选择 FM24Pro 0.1.1 并重新加载皮肤。"
 print -r -- "存档副本目录  $data_dir/games"
 if [[ -n "$previous" ]]; then print -r -- "旧版已停用并保留在  $previous"; fi

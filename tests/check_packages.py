@@ -1,4 +1,4 @@
-"""Verify 0.1.0 archives without executing their contents. Standard library only."""
+"""Verify 0.1.1 archives without executing their contents. Standard library only."""
 import hashlib
 import plistlib
 from pathlib import Path
@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = 'FM24Pro-0.1.0-'
+PREFIX = 'FM24Pro-0.1.1-'
 COMMON = {'README.md', '先读我.txt', '功能说明.md', 'LICENSE',
           'THIRD_PARTY_NOTICES.md', 'licenses/Zstandard-LICENSE.txt'}
 MAC = {'安装补丁.command', '启动补丁版.command', '卸载补丁.command',

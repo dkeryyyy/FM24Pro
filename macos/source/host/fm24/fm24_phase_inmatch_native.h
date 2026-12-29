@@ -93,7 +93,8 @@ static bool im_fielded(const uint32_t xi[IM_XI]) {
     pthread_mutex_lock(&pe_lock);
     for (int n = 0; !exact && n < PE_STREAMS && pe_db_team == right_team; ++n) {
         const PeState *state = &pe_streams[n].sides[PE_HUMAN];
-        if (!state->ready || !state->bound || !state->match || pe_streams[n].published != state->match ||
+        if (pe_streams[n].replay || !state->ready || !state->bound || !state->match ||
+            pe_streams[n].published != state->match ||
             state->board.career != career || state->board.team != right_team_id) continue;
         int i = 0;
         while (i < IM_XI && xi[i] != UINT32_MAX && xi[i] == state->slots[i].uid &&

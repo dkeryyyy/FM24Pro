@@ -3,7 +3,7 @@ import subprocess as sp, tempfile, shutil, os, hashlib, json, sys, shlex, zipfil
 import xml.etree.ElementTree as ET
 T=Path.cwd()
 src=T/"tests/clean/玩家 A's Mac/Games/FootballManager24"
-pkg=T/'artifacts/FM24Pro-0.1.0-macos-epic-arm64.zip'
+pkg=T/'artifacts/FM24Pro-0.1.1-macos-epic-arm64.zip'
 test=Path(tempfile.mkdtemp(prefix='release-',dir=T/'tests'))
 print('working',test)
 sp.run(['ditto','-x','-k',pkg,test],check=True)
@@ -30,10 +30,10 @@ def fixture(which):
     home=test/(which+" 玩家 A's Mac")
     (home/'Temp').mkdir(parents=True)
     env=dict(HOME=str(home),TMPDIR=str(home/'Temp')+'/',PATH='/bin:/usr/bin:/usr/sbin:/sbin',USER='player',LANG='zh_CN.UTF-8')
-    store=home/'Library/Application Support/FM24Pro/0.1.0'
+    store=home/'Library/Application Support/FM24Pro/0.1.1'
     run=store/'Runtime'
     user=store/'User Data'
-    ui=user/'skins/fm24pro_010'
+    ui=user/'skins/fm24pro_011'
     save=user/'games/test.fm'
 def validate():
     assert not list(store.glob('.install.*')) and not (store/'.working').exists()
@@ -128,13 +128,20 @@ with zipfile.ZipFile(pkg) as z:
     assert not any(any(mark in x for mark in ['.app/','.DS_Store','.git/','__MACOSX','__pycache__','.fmf','.png','.json','.log']) for x in z.namelist())
 ok('ZIP extraction, executable permissions, file scope')
 fixture('Epic')
+old=store.parent/'0.1.0/User Data'
+old_skin=old/'skins/fm24pro_010/.fm24pro'
+old_save=old/'games/keep.fm'
+for f in (old_skin,old_save):
+    f.parent.mkdir(parents=True,exist_ok=True)
+    f.write_bytes(b'FM24Pro-0.1.0')
+shell(uninstall,contains='已保留 0.1.0')
 game=home/'Games/FootballManager24'
 cp(src,game)
 baseline=game_hash(game)
 shell(install,'--check',contains='Epic  ·')
 assert not store.exists()
 ok('Epic discovery and non-writing preflight')
-shell(install,contains='安装成功')
+assert '已保留 0.1.0' in shell(install,contains='安装成功')
 validate()
 assert (run/'epic.txt').exists() and not (run/'.egstore').exists()
 ok('Epic clean installation from full unmodified Mac copy, 48 XML, 79 animations, 52 icons, signatures and lock cleanup')
@@ -192,6 +199,8 @@ shell(uninstall,data='Y\n',contains='卸载完成')
 assert not run.exists() and not ui.exists()
 retained()
 shell(uninstall,contains='没有已安装')
+assert all(f.read_bytes()==b'FM24Pro-0.1.0' for f in (old_skin,old_save))
+ok('0.1.0 skin and save preserved across upgrade and removal')
 assert game_hash(game)==baseline
 ok('cancel, uninstall, repeat uninstall, preserved original and saves')
 ui.mkdir();(ui/'mine').write_text('keep')

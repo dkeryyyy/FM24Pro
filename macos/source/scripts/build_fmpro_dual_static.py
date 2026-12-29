@@ -429,7 +429,6 @@ def build(base, output, panels=PANELS, *, editable=False, phase_drag=False, team
         skin_id = "fmpro_phase_drag"
     config = config.replace('value="FMPro Native"', f'value="{name}"')
     config = config.replace('value="fmpro_native"', f'value="{skin_id}"')
-    config = config.replace('value="0.1.0"', 'value="0.4.0"')
     (output / "skin_config.xml").write_text(config, encoding="utf-8")
     return output
 

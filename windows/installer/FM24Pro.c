@@ -27,8 +27,8 @@ typedef struct {
 #include "manifest.h"
 _Static_assert(COUNT(panels)==48+79+52,"Unexpected skin size");
 #define EXE_HASH "33e8a2e48c4986f2a15e11c4c93aca1199029d66b19bd765403eb22dea265378"
-#define TITLE L"FM24Pro 0.1.0  ·  Epic Windows x64"
-#define MARK L".fm24pro-010"
+#define TITLE L"FM24Pro 0.1.1  ·  Epic Windows x64"
+#define MARK L".fm24pro-011"
 typedef struct {wchar_t v[1024];} Path;
 static Path game,home,kit,skin,skins,proxy,core,stage,receipt;
 static wchar_t token[2304],message[3100];
@@ -201,10 +201,13 @@ static int change(bool remove_mode){
         WideCharToMultiByte(CP_UTF8,0,game.v,-1,NULL,0,NULL,NULL)>220)
         return report(5,L"路径太长。请把游戏、用户数据或解压包放在较短路径，再试一次。");
     skins=child(home,L"skins");
-    skin=child(skins,L"fm24pro_010");
+    skin=child(skins,L"fm24pro_011");
     core=child(game,L"FMProCore.dll");proxy=child(game,L"winmm.dll");
-    swprintf(token,COUNT(token),L"FM24Pro 0.1.0\n%hs\n%hs\n%ls\n%ls\n",CORE_HASH,PROXY_HASH,game.v,skin.v);
+    swprintf(token,COUNT(token),L"FM24Pro 0.1.1\n%hs\n%hs\n%ls\n%ls\n",CORE_HASH,PROXY_HASH,game.v,skin.v);
     if(!missing(skins.v)&&!folder(skins.v))return report(6,L"skins 不是普通目录，未改动。");
+    Path old_skin=child(skins,L"fm24pro_010");
+    if(missing(skin.v) && folder(old_skin.v) && !missing(child(old_skin,L".fm24pro-010").v))
+        return report(7,L"检测到 0.1.0 皮肤凭证，未改动。请先用 0.1.0 包中的 FM24Pro.exe 选择「否」卸载旧版，再安装 0.1.1。");
     bool absent=missing(skin.v)&&missing(core.v)&&missing(proxy.v);
     if(!absent){
         if(!ours(skin) || (!missing(proxy.v)&&!matches(proxy,PROXY_HASH)) ||
@@ -231,7 +234,7 @@ static int change(bool remove_mode){
         return report(22,L"下载包中的文件不完整或版本不符。请重新完整解压。");
     if(!absent) {
         if(valid_skin(skin)&&matches(core,CORE_HASH)&&matches(proxy,PROXY_HASH))
-            return report(0,L"本版已安装，文件校验通过。请用 Epic 启动游戏并选择 FM24Pro 0.1.0 皮肤。");
+            return report(0,L"本版已安装，文件校验通过。请用 Epic 启动游戏并选择 FM24Pro 0.1.1 皮肤。");
         return report(23,L"旧安装有文件缺失或内容变化。请先卸载本版，再安装。");
     }
     bool created=missing(skins.v);
@@ -250,7 +253,7 @@ static int change(bool remove_mode){
     /* Publish the loader last. No overwrite or replacement of existing DLLs. */
     proxy_ok=copy_checked(proxy,L"winmm.dll",PROXY_HASH);
     if(!proxy_ok || !matches(proxy,PROXY_HASH))goto fail;
-    return report(0,L"安装成功！\n\n1. 从 Epic 正常启动 FM24。\n2. 偏好设置 → 界面 → 皮肤，选择 FM24Pro 0.1.0，重新加载。\n3. 用测试档进入战术页，检查两块球场和职责弹窗里的图标与动图。\n\n请保留解压包，以后用同一程序卸载。");
+    return report(0,L"安装成功！\n\n1. 从 Epic 正常启动 FM24。\n2. 偏好设置 → 界面 → 皮肤，选择 FM24Pro 0.1.1，重新加载。\n3. 用测试档进入战术页，检查两块球场和职责弹窗里的图标与动图。\n\n请保留解压包，以后用同一程序卸载。");
 fail:
     if(proxy_ok && matches(proxy,PROXY_HASH))DeleteFileW(proxy.v);
     if(core_ok && matches(core,CORE_HASH))DeleteFileW(core.v);
@@ -309,7 +312,7 @@ int WINAPI wWinMain(HINSTANCE h,HINSTANCE old,PWSTR cmd,int show){
     OleInitialize(NULL);
     int b=MessageBoxW(NULL,L"双阶段战术补丁  |  Epic 24.4.2（2081827）\n\n「是」安装或检查本版\n「否」卸载本版\n「取消」退出\n\n请先退出 FM24，保留存档备份。下一步选游戏里的 fm.exe。",TITLE,MB_YESNOCANCEL|MB_ICONINFORMATION);
     if((b!=IDYES && b!=IDNO)||!pick_game()||!pick_data())return 1;
-    swprintf(message,COUNT(message),L"确认%ls？\n\n游戏目录\n%ls\n\n用户目录\n%ls\n\n仅处理本补丁的两个 DLL 和 fm24pro_010 皮肤。",b==IDYES?L"安装或检查":L"卸载",game.v,home.v);
+    swprintf(message,COUNT(message),L"确认%ls？\n\n游戏目录\n%ls\n\n用户目录\n%ls\n\n仅处理本补丁的两个 DLL 和 fm24pro_011 皮肤。",b==IDYES?L"安装或检查":L"卸载",game.v,home.v);
     if(MessageBoxW(NULL,message,TITLE,MB_OKCANCEL|MB_ICONQUESTION)!=IDOK)return 1;
     return change(b==IDNO);
 }

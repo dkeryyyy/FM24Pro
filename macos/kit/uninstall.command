@@ -1,7 +1,8 @@
 #!/bin/zsh -f
 set -eu
 source "${0:A:h}/Files/common.zsh"
-if [[ ! -e "$runtime" && ! -e "$skin" ]]; then print "没有已安装的 FM24Pro 0.1.0。"; exit 0; fi
+previous_version_notice
+if [[ ! -e "$runtime" && ! -e "$skin" ]]; then print "没有已安装的 FM24Pro 0.1.1。"; exit 0; fi
 trap release_lock EXIT
 lock_root
 print "将移出运行副本和功能皮肤。存档、战术和原版游戏都会保留。"

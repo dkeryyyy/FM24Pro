@@ -81,7 +81,30 @@ typedef struct PeRevision {
     uint32_t from;
     bool wait_xi, match_board;
 } PeRevision;
-static PeRevision *pe_latest;
+/* Stable across the live, presentation and report copies. No borrowed FM
+ * addresses in a history. The role catalogue itself is static. */
+typedef struct {
+    uint32_t career, team, day, home, away, seed;
+    uint32_t detached_xi[PE_XI];
+} PeFixture;
+
+typedef struct PeAiRevision {
+    struct PeAiRevision *previous;
+    uint32_t from, manager, position[PE_XI];
+    unsigned right[PE_XI];
+    const Fm27PositionRole *roles[PE_XI];
+} PeAiRevision;
+
+typedef struct {
+    PeFixture key;
+    PeRevision *latest;
+    PeAiRevision *opponent;
+    uint64_t used;
+} PeHistory;
+
+enum { PE_HISTORY = 8 };
+static PeHistory pe_live, pe_history[PE_HISTORY];
+#define pe_latest (pe_live.latest)
 static uint32_t pe_frontier;
 
 typedef struct {
@@ -94,6 +117,7 @@ typedef struct {
     /* AI selections are immutable catalogue entries keyed by OOP slot,
      * independent of the current occupant and of the player's role store. */
     const Fm27PositionRole *ai_roles[PE_XI];
+    const PeAiRevision *ai_revision;
     uint32_t ai_manager_uid, ai_checked_tick;
     PePtr ai_db;
     bool bound, pending, match_board;
@@ -160,6 +184,13 @@ typedef struct {
     PeState sides[PE_SIDES];
     _Atomic(PePtr) published;
     uint64_t used;
+    PePtr payload;
+    uint32_t seed;
+    PeHistory *replay;
+    /* A live restart can field an XI behind the speculative frontier.
+     * This observation belongs to this stream until live confirmation. */
+    PeRevision observed;
+    bool restart;
 } PeStream;
 static PeStream pe_streams[PE_STREAMS], *pe_active = pe_streams;
 static uint64_t pe_sequence;
@@ -362,6 +393,75 @@ static void pe_free_revisions(PeRevision *r) {
     }
 }
 
+/* All owners and borrowers below are protected by pe_lock. Reset the
+ * streams before transferring ownership or freeing any archived rows. */
+static void pe_free_history(PeHistory *h) {
+    pe_free_revisions(h->latest);
+    while (h->opponent) {
+        PeAiRevision *r = h->opponent;
+        h->opponent = r->previous;
+        free(r);
+    }
+    *h = (PeHistory){0};
+}
+
+static void pe_reset_streams(void) {
+    for (int n = 0; n < PE_STREAMS; ++n) {
+        pe_active = &pe_streams[n];
+        if (pe.match) pe_summary_for(&pe);
+        pe_clear_opponent();
+        pe = (PeState){0};
+        pe_active->used = 0;
+        pe_active->replay = NULL;
+        pe_active->payload = NULL;
+        pe_active->seed = 0;
+        pe_active->observed = (PeRevision){0};
+        pe_active->restart = false;
+    }
+    pe_active = pe_streams;
+}
+
+static void pe_archive(void) {
+    pe_reset_streams();
+    PeHistory *dest = pe_history;
+    for (int i = 0; i < PE_HISTORY; ++i) {
+        PeHistory *h = &pe_history[i];
+        if (h->used < dest->used) dest = h;
+        if (h->latest && !memcmp(&h->key, &pe_live.key, sizeof h->key)) {
+            /* Viewing a report cannot replace its own history. */
+            pe_free_history(&pe_live);
+            return;
+        }
+    }
+    /* Never freeze an unfielded draft or a future local edit. */
+    while (pe_latest && (pe_latest->wait_xi || pe_latest->from > pe_frontier)) {
+        PeRevision *unused = pe_latest;
+        pe_latest = unused->previous;
+        unused->previous = NULL;
+        pe_free_revisions(unused);
+    }
+    if (!pe_latest || !pe_live.key.career || !pe_frontier ||
+        (!pe_live.key.day && !pe_latest->previous)) {
+        pe_free_history(&pe_live);
+        return;
+    }
+    pe_free_history(dest);
+    *dest = pe_live;
+    dest->used = ++pe_sequence;
+    pe_live = (PeHistory){0};
+}
+
+static void __attribute__((destructor)) pe_dispose_histories(void) {
+    pthread_mutex_lock(&pe_lock);
+    pe_log = NULL;
+    pe_reset_streams();
+    pe_db_team = NULL;
+    pe_frontier = 0;
+    pe_free_history(&pe_live);
+    for (int i = 0; i < PE_HISTORY; ++i) pe_free_history(&pe_history[i]);
+    pthread_mutex_unlock(&pe_lock);
+}
+
 /* Compare the multiset, including multiple vacancies. A role swap is
  * local to the right pitch, whereas a substitution waits for FM. */
 static bool pe_same_xi(const uint32_t a[PE_XI], const uint32_t b[PE_XI]) {
@@ -373,6 +473,20 @@ static bool pe_same_xi(const uint32_t a[PE_XI], const uint32_t b[PE_XI]) {
         used |= 1u << j;
     }
     return true;
+}
+
+/* Only a new live publication or a live solve at the frontier can
+ * confirm a provisional restart. A seek never changes the shared head. */
+static void pe_confirm_restart(PeRevision *r) {
+    for (int i = 0; i < PE_STREAMS; ++i) {
+        PeStream *s = &pe_streams[i];
+        if (s->sides[PE_HUMAN].revision != &s->observed) continue;
+        if (r->wait_xi && s->observed.previous == r->previous) {
+            r->from = s->observed.from;
+            r->wait_xi = false;
+        }
+        s->sides[PE_HUMAN].revision = r;
+    }
 }
 
 static bool pe_publish_board(PePtr db, const PeBoard *board, const Fm24TacticsRoleStore *roles,
@@ -409,8 +523,14 @@ static bool pe_publish_board(PePtr db, const PeBoard *board, const Fm24TacticsRo
         next->board = *board;
         next->match_board = match_board;
     }
-    bool reset = !db || db != pe_db_team || (!match_board && old && old->match_board);
+    bool reset = !db || db != pe_db_team ||
+                 (!match_board && old && (old->match_board || pe_live.key.career));
+    if (reset) {
+        pe_archive();
+        old = NULL;
+    }
     if (match_board && old && !reset && pe_frontier) {
+        if (old->wait_xi) pe_confirm_restart(old);
         /* An accepted roster only takes effect when FM fields it. A
          * purely local OOP edit cannot rewrite already simulated play. */
         next->previous = old;
@@ -426,13 +546,9 @@ static bool pe_publish_board(PePtr db, const PeBoard *board, const Fm24TacticsRo
     PeStream *previous = pe_active;
     for (int n = 0; n < PE_STREAMS; ++n) {
         pe_active = &pe_streams[n];
-        if (reset) {
-            if (pe.match) pe_summary_for(&pe);
-            pe_clear_opponent();
-            pe = (PeState){0};
-            pe_active->used = 0;
-        }
-        if (!next || !next->previous) pe_use_revision(&pe, next);
+        pe_active->restart = next && next->wait_xi && !pe_active->replay &&
+                             pe.bound && pe.tick == pe_frontier;
+        if (!pe_active->replay && (!next || !next->previous)) pe_use_revision(&pe, next);
     }
     pe_active = reset ? pe_streams : previous;
     if (!next || next->previous != old) pe_free_revisions(old);
@@ -445,21 +561,147 @@ static bool pe_publish_board(PePtr db, const PeBoard *board, const Fm24TacticsRo
     return true;
 }
 
-static void pe_at_tick(PeState *state, uint32_t tick, const PeSlot slots[PE_XI]) {
-    PeRevision *r = pe_latest;
-    if (tick > pe_frontier) pe_frontier = tick;
-    if (!r || !r->previous) return;
-    if (r->wait_xi) {
-        uint32_t active[PE_XI];
-        for (int i = 0; i < PE_XI; ++i) active[i] = slots[i].uid;
-        if (active[0] == r->board.uid[0] && pe_same_xi(r->board.uid, active)) {
-            r->from = tick;
-            r->wait_xi = false;
-            if (pe_log) fprintf(pe_log, "match XI effective tick=%u\n", tick);
+static const PeRevision *pe_revision_at(const PeRevision *r, uint32_t tick) {
+    while (r->previous && (r->wait_xi || tick < r->from)) r = r->previous;
+    return r;
+}
+
+static bool pe_fielded(const PeRevision *r, const PeSlot slots[PE_XI]) {
+    uint32_t active[PE_XI];
+    for (int i = 0; i < PE_XI; ++i) active[i] = slots[i].uid;
+    return active[0] == r->board.uid[0] && pe_same_xi(r->board.uid, active);
+}
+
+/* Same fixture identity as fm24_snapshot_context.h. Read through the
+ * current match only, never through a saved DB, team or payload pointer. */
+static PeFixture pe_fixture_key(PePtr payload, PePtr caller) {
+    PeFixture key = {0};
+#ifdef FMPRO_FM24_OVERVIEW_NATIVE
+    if (!pe_latest || !pe_latest->board.career || !pe_latest->board.team) return key;
+    unsigned char header[24], result[0x50], club[16];
+    uint32_t team = pe_latest->board.team;
+    if (payload) {
+        if (!phase_read_object(payload, header, sizeof header) ||
+            !phase_read_object(pe_ptr(header, 0x10), result, sizeof result) ||
+            (uintptr_t)pe_ptr(result, 0) != fm_image + 0x5222090 ||
+            !phase_read_object(pe_ptr(result, 8), club, sizeof club)) return key;
+        key.home = pe_word(club, 8);
+        if (!phase_read_object(pe_ptr(result, 16), club, sizeof club)) return (PeFixture){0};
+        key.away = pe_word(club, 8);
+        key.day = pe_word(result, 0x4c) & 0xffff01ffu;
+        if (!(key.day >> 16) || !(key.day & 511) || (key.day & 511) > 366 ||
+            (key.home != team && key.away != team)) return (PeFixture){0};
+    } else {
+        /* For a detached copy require the same opponent, ordered kickoff
+         * board and exact fielded XI. Never match a dated report this way. */
+        unsigned char opponent[0x58];
+        if (!phase_read_object(pe_ptr(caller, 0x1d8), opponent, sizeof opponent) ||
+            !phase_read_object(pe_ptr(opponent, 0x50), club, sizeof club)) return key;
+        key.home = team;
+        key.away = pe_word(club, 8);
+        const PeRevision *base = pe_latest;
+        while (base->previous) base = base->previous;
+        memcpy(key.detached_xi, base->board.uid, sizeof key.detached_xi);
+    }
+    if (!key.home || !key.away || key.home == key.away ||
+        key.home == UINT32_MAX || key.away == UINT32_MAX) return (PeFixture){0};
+    key.career = pe_latest->board.career;
+    key.team = team;
+#else
+    (void)payload;
+    (void)caller;
+#endif
+    return key;
+}
+
+static bool pe_select_history(PePtr match, PePtr caller, uint32_t tick) {
+    PeState *state = &pe_side[PE_HUMAN];
+    PePtr payload = pe_ptr(match, 0x920);
+    /* The opening writer stores MATCH+0x18 at report body +25. The
+     * simulation's mutable RNG state lives elsewhere (report-payload.md). */
+    uint32_t seed = pe_word(match, 0x18);
+    if (state->match == match && state->team == pe_ptr(caller, 0x1d0) &&
+        pe_active->payload == payload && pe_active->seed == seed && tick >= state->tick) return true;
+    PeFixture key = pe_fixture_key(payload, caller);
+    key.seed = seed;
+    PeHistory *hit = NULL;
+    if (key.career && (key.day || !pe_latest->match_board)) {
+        for (int i = 0; i < PE_HISTORY; ++i) {
+            if (!memcmp(&pe_history[i].key, &key, sizeof key)) {
+                hit = &pe_history[i];
+                break;
+            }
         }
     }
-    while (r->previous && (r->wait_xi || tick < r->from)) r = r->previous;
-    pe_use_revision(state, r);
+    bool different = memcmp(&pe_live.key, &key, sizeof key) != 0;
+#ifdef FMPRO_FM24_OVERVIEW_NATIVE
+    /* A report older than the LRU must not start a new live history. */
+    if (!hit && different && key.day &&
+        key.day < (phase_u32((void *)fm_image, 0x528cc28) & 0xffff01ffu)) return false;
+#endif
+    if (!hit && key.career && pe_live.key.career && different) {
+        /* A subsequent fixture can keep the exact same career board,
+         * bypassing the UI's reset. Start it with an owned baseline. */
+        if (!key.day || key.day <= pe_live.key.day) return false;
+        const PeRevision *first = pe_latest;
+        while (first->previous) first = first->previous;
+        PeRevision *base = calloc(1, sizeof *base);
+        if (!base || !fm24_tactics_role_copy(&base->roles, &first->roles)) {
+            free(base);
+            return false;
+        }
+        base->board = first->board;
+        PeStream *selected = pe_active;
+        pe_archive();
+        pe_active = selected;
+        pe_active->used = ++pe_sequence;
+        pe_latest = base;
+        pe_frontier = 0;
+    }
+    if (!hit && key.career) pe_live.key = key;
+    if (hit != pe_active->replay || payload != pe_active->payload || seed != pe_active->seed) {
+        pe_clear_opponent();
+        *state = (PeState){0};
+    }
+    if (state->match != match || state->team != pe_ptr(caller, 0x1d0)) pe_active->restart = false;
+    pe_active->payload = payload;
+    pe_active->seed = seed;
+    pe_active->replay = hit;
+    return true;
+}
+
+static bool pe_at_tick(PeState *state, uint32_t tick, const PeSlot slots[PE_XI]) {
+    PeRevision *r = pe_latest;
+    if (!r) return false;
+    if (pe_active->replay) {
+        const PeRevision *saved = pe_revision_at(pe_active->replay->latest, tick);
+        if (!pe_active->payload && !pe_fielded(saved, slots)) return false;
+        pe_active->replay->used = pe_active->used;
+        pe_use_revision(state, saved);
+        return true;
+    }
+    if (tick >= pe_frontier) {
+        if (r->wait_xi && pe_fielded(r, slots)) {
+            pe_confirm_restart(r);
+            if (r->wait_xi) r->from = tick;
+            r->wait_xi = false;
+            if (pe_log) fprintf(pe_log, "match XI effective tick=%u\n", r->from);
+        }
+    } else if (r->wait_xi && pe_active->restart && !state->rewound && state->bound &&
+               tick >= r->previous->from && pe_fielded(r, slots)) {
+        /* A forward transition on an already running copy can predate
+         * the speculative tail. Keep it local, never edit the live chain. */
+        PeRevision *seen = &pe_active->observed;
+        if (state->revision != seen) {
+            *seen = *r;
+            seen->from = tick;
+            seen->wait_xi = false;
+        }
+        pe_use_revision(state, seen);
+        return true;
+    }
+    pe_use_revision(state, pe_revision_at(r, tick));
+    return true;
 }
 
 static inline void pe_publish(PePtr db, const PeBoard *board, const Fm24TacticsRoleStore *roles) {
@@ -588,6 +830,27 @@ static bool pe_ai_bind(PeState *state, const PeSlot slots[PE_XI], uint32_t team_
             tactics.in_possession.formation, tactics.out_of_possession.formation);
     }
     return true;
+}
+
+/* Only changes in the resolved assignment matter. A new match object,
+ * header rebuild or substitute with the same assignment costs no entry. */
+static void pe_record_ai(const PeState *state) {
+    PeAiRevision *old = pe_live.opponent;
+    if (!pe_live.key.career || pe_active->replay || state->tick < pe_frontier ||
+        (old && old->from > state->tick)) return;
+    if (old && old->manager == state->ai_manager_uid &&
+        !memcmp(old->position, state->board.position, sizeof old->position) &&
+        !memcmp(old->right, state->right, sizeof old->right) &&
+        !memcmp(old->roles, state->ai_roles, sizeof old->roles)) return;
+    PeAiRevision *r = malloc(sizeof *r);
+    if (!r) return;
+    r->previous = old;
+    r->from = state->tick;
+    r->manager = state->ai_manager_uid;
+    memcpy(r->position, state->board.position, sizeof r->position);
+    memcpy(r->right, state->right, sizeof r->right);
+    memcpy(r->roles, state->ai_roles, sizeof r->roles);
+    pe_live.opponent = r;
 }
 
 /* Look up the existing native PI vector without invoking the inserting
@@ -860,18 +1123,27 @@ static bool pe_collect_for(PeState *state, PePtr team, PePtr match, PePtr caller
     PePtr g = pe_ptr(team, 0x140);
     if (count < PE_XI || count > PE_ROSTER || !pe_address(g) || !pe_address(match)) return false;
     uint32_t tick = pe_word(match, 0x9d8);
+    if (!ai && !pe_select_history(match, caller, tick)) return false;
     PePtr db = ai ? pe_ptr(team, 0x50) : NULL;
     uint32_t team_id = 0, manager_uid = state->ai_manager_uid;
+    const PeHistory *history = pe_active->replay;
+    if (!history && tick < pe_frontier) history = &pe_live;
+    const PeAiRevision *saved = ai && history ? history->opponent : NULL;
+    while (saved && tick < saved->from) saved = saved->previous;
+    if (saved) {
+        manager_uid = saved->manager;
+        team_id = history->key.home == history->key.team ? history->key.away : history->key.home;
+    }
 #ifdef FMPRO_FM24_OVERVIEW_NATIVE
     /* +0x140 is the match tactics controller. Only +0x50 is db::TEAM.
      * Recheck the coach once per tick or on a rebind, not for every
      * actor and nested query. Never retain a borrowed PERSON pointer. */
-    if (ai && (match != state->match || team != state->team || db != state->ai_db ||
+    else if (ai && (match != state->match || team != state->team || db != state->ai_db ||
                tick != state->ai_checked_tick || g != state->manager || !state->bound)) {
         manager_uid = native_team_manager_uid(db, &team_id);
     } else if (ai) team_id = state->board.team;
 #else
-    if (db) team_id = pe_word(db, 8);
+    else if (db) team_id = pe_word(db, 8);
 #endif
     if (team != state->team || match != state->match || (ai && team_id != state->board.team)) {
         if (!ai) pe_clear_opponent();
@@ -928,7 +1200,7 @@ static bool pe_collect_for(PeState *state, PePtr team, PePtr match, PePtr caller
         if (p == caller) found = true;
     }
     if (!found || !slots[0].player) return false;
-    if (!ai) pe_at_tick(state, tick, slots);
+    if (!ai && !pe_at_tick(state, tick, slots)) return false;
     if (!ai && state->rewound && state->ready && g == state->manager) {
         /* Keep the original permutation over seeks with substitutes.
          * Rebind a complete starting XI that reuses the match address. */
@@ -943,6 +1215,7 @@ static bool pe_collect_for(PeState *state, PePtr team, PePtr match, PePtr caller
     }
     bool roster = memcmp(state->slots, slots, sizeof slots) != 0;
     if (!ai && (!state->oop[0] || (state->pending && roster)) && !pe_bind(slots)) return false;
+    if (!ai && !pe_active->replay && tick > pe_frontier) pe_frontier = tick;
     /* 4445ae4 reads both TI words, mode and mentality through +19,
      * and version at +458. Do not key on the tail before slot zero. */
     PeInputs inputs;
@@ -952,7 +1225,8 @@ static bool pe_collect_for(PeState *state, PePtr team, PePtr match, PePtr caller
     memcpy(inputs.rules, g + PE_TACTIC + 0x458, 4);
     bool header = memcmp(&state->team_inputs, &inputs, sizeof inputs) != 0;
     bool manager_changed = g != state->manager || (ai && manager_uid != state->ai_manager_uid);
-    bool reset = state->match_changed || state->board_changed || manager_changed || header;
+    bool reset = state->match_changed || state->board_changed || manager_changed || header ||
+                 state->ai_revision != saved;
     if (ai && (reset || roster)) {
         bool rematch = reset;
         for (int i = 0; i < PE_XI; ++i) {
@@ -961,13 +1235,26 @@ static bool pe_collect_for(PeState *state, PePtr team, PePtr match, PePtr caller
             for (int j = 0; j < i; ++j)
                 if (slots[j].uid == slots[i].uid) return false;
         }
-        if (rematch) {
+        if (saved) {
+            state->board.team = team_id;
+            memcpy(state->board.position, saved->position, sizeof saved->position);
+            memcpy(state->right, saved->right, sizeof saved->right);
+            memcpy(state->ai_roles, saved->roles, sizeof saved->roles);
+            for (int i = 0; i < PE_XI; ++i) {
+                state->board.uid[state->right[i]] = slots[i].uid;
+                state->oop[i] = saved->position[state->right[i]];
+            }
+            state->bound = true;
+            state->ai_manager_uid = manager_uid;
+        } else if (rematch) {
             if (!pe_ai_bind(state, slots, team_id, manager_uid)) return false;
+            pe_record_ai(state);
         } else {
             for (int i = 0; i < PE_XI; ++i) state->board.uid[state->right[i]] = slots[i].uid;
         }
     }
     if (ai) {
+        state->ai_revision = saved;
         state->ai_db = db;
         state->ai_checked_tick = tick;
     }
@@ -1274,7 +1561,8 @@ static bool pe_select_stream(PePtr match, PePtr team, unsigned side) {
 static bool pe_select_opponent(PePtr p, PePtr team, PePtr match, PePtr db) {
     PePtr human = pe_ptr(p, 0x1d8);
     if (!pe_address(human) || pe_ptr(human, 0x50) != db || human == team) return false;
-    if (pe_select_stream(match, team, PE_AI) && pe_is_opponent(p, team, match)) return true;
+    if (pe_select_stream(match, team, PE_AI) && pe_is_opponent(p, team, match) &&
+        pe_active->payload == pe_ptr(match, 0x920) && pe_active->seed == pe_word(match, 0x18)) return true;
     PePtr direction = pe_ptr(match, 0xce10);
     if (direction != team && direction != human) return false;
     int count = (int8_t)human[0x3d1];

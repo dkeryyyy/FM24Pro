@@ -6,7 +6,9 @@
 
 > 拿球摆规整的 **4-2-3-1**，丢球自动落位 **无锋 4-4-2（双前腰）**。内含源自 **FM27** 体系的 **40 个有球职责**、**39 个无球职责**、**79 组职责演示动图**与 **26 组特征图标**，全程由 **FM24 原生比赛引擎**实时模拟，不修改原版游戏文件，随时可一键卸载。
 
-**v0.1.0** · Epic 24.4.2（2081827） · [Windows 安装](windows/installer/README.md) · [Mac 安装](macos/kit/README.md) · [完整功能说明](docs/features.md) · [校验下载](docs/verify-download.md)
+**v0.1.1** · Epic 24.4.2（2081827） · [Windows 安装](windows/installer/README.md) · [Mac 安装](macos/kit/README.md) · [完整功能说明](docs/features.md) · [校验下载](docs/verify-download.md)
+
+修复多次换人、换位后，赛后直接跳到进球片段可能与直播不一致的问题。补丁在同一游戏进程内保留最近 8 场可识别比赛的战术历史，按回放时间恢复双方无球站位和职责。退出游戏、缓存淘汰或无法识别比赛时，无法恢复这段历史。 [版本记录](CHANGELOG.md#v011)
 
 ![FM24Pro 双阶段战术板实机：左有球 4-2-3-1，右无球 4-4-2（双前腰）](assets/screens/tactics.jpg)
 
@@ -87,7 +89,7 @@
 ## 快速下载与安装（普通玩家）
 
 > **不要点仓库右上角的 `Code → Download ZIP` 或 `Source code`（那是开发源码，无法直接安装）。**  
-> 请前往仓库右侧 **Releases → v0.1.0 → Assets**，按系统只下载下面对应的 ZIP 并**完整解压**（保留里面的 `Files` 目录）。
+> 请前往仓库右侧 **Releases → v0.1.1 → Assets**，按系统只下载下面对应的 ZIP 并**完整解压**（保留里面的 `Files` 目录）。
 
 当前测试版正式支持 **Epic 桌面版 FM24 24.4.2（2081827）**，单机生涯测试。安装前请退出游戏并备份原存档。
 
@@ -98,12 +100,12 @@
 
 | 平台 | 下载包（在 Releases → Assets） | 详细说明 |
 | --- | --- | --- |
-| **Windows 11 x64** | `FM24Pro-0.1.0-windows-epic-x64.zip` | [安装与卸载指南](windows/installer/README.md) |
-| **Apple Silicon Mac** | `FM24Pro-0.1.0-macos-epic-arm64.zip` | [安装与 Legendary 指南](macos/kit/README.md) |
+| **Windows 11 x64** | `FM24Pro-0.1.1-windows-epic-x64.zip` | [安装与卸载指南](windows/installer/README.md) |
+| **Apple Silicon Mac** | `FM24Pro-0.1.1-macos-epic-arm64.zip` | [安装与 Legendary 指南](macos/kit/README.md) |
 
 - **Windows**：双击 `FM24Pro.exe` → 选「是」并定位 `fm.exe` → 确认用户数据目录 → 以后照常从 **Epic** 启动。
 - **Mac**：用 Legendary 登录 Epic 并导入游戏 → 双击 `安装补丁.command` → 以后双击 `启动补丁版.command` 进入游戏。
-- **两端最后一步**：进入 **偏好设置 → 界面 → 皮肤**，选择 **FM24Pro 0.1.0** 并重载即可。
+- **两端最后一步**：进入 **偏好设置 → 界面 → 皮肤**，选择 **FM24Pro 0.1.1** 并重载即可。
 - 首次下载校验见 [SHA-256 校验说明](docs/verify-download.md)，遇到问题欢迎在 **Issues** 反馈（请附平台、版本与步骤，勿上传存档或账号信息）。
 
 ---

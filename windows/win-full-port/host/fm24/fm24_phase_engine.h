@@ -44,8 +44,6 @@ typedef struct PeRevision {
     uint32_t from;
     bool wait_xi, match_board;
 } PeRevision;
-static PeRevision *pe_latest;
-static uint32_t pe_frontier;
 
 /* One serial offline timeline, using only caller-provided value tokens. */
 typedef struct { uint32_t uid,player,ip; uint64_t word,pi; } PeSlot;
@@ -116,26 +114,14 @@ static void pe_use_revision(PeState *state, const PeRevision *r) {
     state->ready = false;
 }
 
-static void pe_free_revisions(PeRevision *r) {
-    while (r) {
-        PeRevision *prior = r->previous;
-        fm24_tactics_role_dispose(&r->roles);
-        free(r);
-        r = prior;
-    }
-}
+#include "../../../src/host/fm24/fm24_phase_history.h"
 
-/* Compare the multiset, including multiple vacancies. A role swap is
- * local to the right pitch, whereas a substitution waits for FM. */
-static bool pe_same_xi(const uint32_t a[PE_XI], const uint32_t b[PE_XI]) {
-    unsigned used = 0;
-    for (int i = 0; i < PE_XI; ++i) {
-        int j = 0;
-        while (j < PE_XI && (a[i] != b[j] || (used & (1u << j)))) ++j;
-        if (j == PE_XI) return false;
-        used |= 1u << j;
-    }
-    return true;
+static void pe_dispose_histories(void) {
+    pthread_mutex_lock(&pe_lock);
+    pe = (PeState){0};
+    pe_db_team = 0;
+    pe_clear_histories();
+    pthread_mutex_unlock(&pe_lock);
 }
 
 static bool publish_values(uint32_t db,const PeBoard *board,const Fm24TacticsRoleStore *roles,bool match_board){
@@ -152,8 +138,9 @@ static bool publish_values(uint32_t db,const PeBoard *board,const Fm24TacticsRol
     PeRevision *old = pe_latest;
     if (db && db == pe_db_team && old && !memcmp(&old->board, board, sizeof *board) &&
         count == old->roles.count && (!count || !memcmp(old->roles.rows, roles->rows, bytes)) &&
-        (match_board || !old->match_board)) {
-        /* Opening a panel is not a tactical change. */
+        (match_board || (!old->match_board && !pe_live.key.career))) {
+        /* A career re-publication after play must close the old fixture
+         * even when the user kept the original XI throughout. */
         pthread_mutex_unlock(&pe_lock);
         return true;
     }
@@ -169,7 +156,13 @@ static bool publish_values(uint32_t db,const PeBoard *board,const Fm24TacticsRol
         next->board = *board;
         next->match_board = match_board;
     }
-    bool reset = !db || db != pe_db_team || (!match_board && old && old->match_board);
+    bool reset = !db || db != pe_db_team ||
+                 (!match_board && old && (old->match_board || pe_live.key.career));
+    if (reset) {
+        pe = (PeState){0};
+        pe_archive();
+        old = NULL;
+    }
     if (match_board && old && !reset && pe_frontier) {
         /* An accepted roster only takes effect when FM fields it. A
          * purely local OOP edit cannot rewrite already simulated play. */
@@ -184,7 +177,6 @@ static bool publish_values(uint32_t db,const PeBoard *board,const Fm24TacticsRol
         next->wait_xi = !pe_same_xi(next->previous->board.uid, board->uid);
     }
 
-    if (reset) pe = (PeState){0};
     if (!next || !next->previous) pe_use_revision(&pe,next);
     if (old && old->wait_xi && pe.revision==old && next && next->previous)
         pe_use_revision(&pe,next->previous);
@@ -195,21 +187,33 @@ static bool publish_values(uint32_t db,const PeBoard *board,const Fm24TacticsRol
     pthread_mutex_unlock(&pe_lock);
     return true;
 }
-static void pe_at_tick(PeState *state, uint32_t tick, const PeSlot slots[PE_XI]) {
+/* The value-only adapter receives a stable, nonzero fixture token from
+ * its caller. A lookup borrows role rows until the next publication. */
+static bool pe_at_tick(uint32_t fixture, uint32_t tick, const PeSlot slots[PE_XI]) {
     PeRevision *r = pe_latest;
-    if (tick > pe_frontier) pe_frontier = tick;
-    if (!r || !r->previous) return;
-    if (r->wait_xi) {
-        uint32_t active[PE_XI];
-        for (int i = 0; i < PE_XI; ++i) active[i] = slots[i].uid;
-        if (active[0] == r->board.uid[0] && pe_same_xi(r->board.uid, active)) {
+    if (!r || !fixture) return false;
+    PeFixture key = {.career=r->board.career, .team=r->board.team, .opening=fixture};
+    PeHistory *history = pe_find_history(&key);
+    if (history) {
+        const PeRevision *saved = pe_revision_at(history->latest, tick);
+        if (!pe_fielded(saved, slots)) return false;
+        history->used = ++pe_sequence;
+        pe_use_revision(&pe, saved);
+        return true;
+    }
+    if (pe_live.key.career && memcmp(&key, &pe_live.key, sizeof key)) return false;
+    if (tick >= pe_frontier) {
+        pe_live.key = key;
+        pe_frontier = tick;
+        if (r->wait_xi && pe_fielded(r, slots)) {
             r->from = tick;
             r->wait_xi = false;
         }
     }
-    while (r->previous && (r->wait_xi || tick < r->from)) r = r->previous;
-    pe_use_revision(state, r);
+    pe_use_revision(&pe, pe_revision_at(r, tick));
+    return true;
 }
+
 static bool pe_bind(const PeSlot slots[PE_XI]) {
     unsigned next[PE_XI], used = 0, missing = 0;
     for (unsigned i = 0; i < PE_XI; ++i) {
@@ -260,6 +264,13 @@ static bool pe_bind(const PeSlot slots[PE_XI]) {
     pe.bound = true;
     pe.pending = missing && pe.match_board;
     return true;
+}
+
+static bool pe_bind_values(uint32_t fixture, uint32_t tick, const PeSlot slots[PE_XI]) {
+    pthread_mutex_lock(&pe_lock);
+    bool ok = pe_at_tick(fixture, tick, slots) && pe_bind(slots);
+    pthread_mutex_unlock(&pe_lock);
+    return ok;
 }
 static uint64_t pe_translate_pi(uint64_t manual, uint64_t hints) {
     uint64_t mask = manual & (PE_BIT(36)-2);

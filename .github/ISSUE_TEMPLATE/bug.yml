@@ -20,7 +20,7 @@ body:
     id: versions
     attributes:
       label: 补丁版本、游戏完整版本、购买渠道和系统版本
-      placeholder: "例如 v0.1.0 / 24.4.2+2081827 / Epic / Windows 11"
+      placeholder: "例如 v0.1.1 / 24.4.2+2081827 / Epic / Windows 11"
     validations:
       required: true
   - type: dropdown

@@ -24,6 +24,13 @@ typedef struct {
     uint64_t branch_target;  /* absolute branch target            */
 } Fm24Insn;
 
+/* x86 displacement fields need not be four-byte aligned. */
+static int32_t fm24_disp32(const uint8_t *p) {
+    int32_t value;
+    memcpy(&value, p, sizeof value);
+    return value;
+}
+
 /* Decode one instruction at `code` (virtual address `va`). Fills *out.
  * Returns the instruction length, or 0 when the encoding is not recognised. */
 static int decode_insn(const uint8_t *code, uint64_t va, Fm24Insn *out) {
@@ -45,13 +52,12 @@ static int decode_insn(const uint8_t *code, uint64_t va, Fm24Insn *out) {
     }
     /* ---- VEX ---- */
     bool vex = false;
-    int vex_len = 0;
-    if (code[i] == 0xC5 && (code[i + 1] & 0xFE) != 0xC5) {
+    if (code[i] == 0xC5) {
         /* 2-byte VEX (C5 byte2): no imm; modrm follows unless it is a
          * legacy-compatible opcode. Treat as VEX: length = 2 + modrm part. */
-        vex = true; vex_len = 2; i += 2;
+        vex = true; i += 2;
     } else if (code[i] == 0xC4) {
-        vex = true; vex_len = 3; i += 3;
+        vex = true; i += 3;
     }
     /* ---- REX ---- */
     if (!vex) {
@@ -74,7 +80,7 @@ static int decode_insn(const uint8_t *code, uint64_t va, Fm24Insn *out) {
                 uint8_t base = sib & 7;
                 if (mod == 0 && base == 5) {
                     out->rip_relative = true; out->rip_disp_pos = i;
-                    out->rip_target = va + i + 4 + (int32_t)*(const int32_t *)(code + i);
+                    out->rip_target = va + i + 4 + fm24_disp32(code + i);
                     i += 4;
                 } else if (mod == 0) i += 1;
                 else if (mod == 1) i += 1;
@@ -82,7 +88,7 @@ static int decode_insn(const uint8_t *code, uint64_t va, Fm24Insn *out) {
             } else {
                 if (mod == 0 && rm == 5) {
                     out->rip_relative = true; out->rip_disp_pos = i;
-                    out->rip_target = va + i + 4 + (int32_t)*(const int32_t *)(code + i);
+                    out->rip_target = va + i + 4 + fm24_disp32(code + i);
                     i += 4;
                 } else if (mod == 0) i += 1;
                 else if (mod == 1) i += 1;
@@ -236,7 +242,7 @@ static int decode_insn(const uint8_t *code, uint64_t va, Fm24Insn *out) {
             if (op == 0xE8 || op == 0xE9) {
                 out->branch_rel = true; out->branch_pos = i + 1;
                 out->branch_rel_len = 4;
-                out->branch_target = va + i + 5 + (int32_t)*(const int32_t *)(code + i + 1);
+                out->branch_target = va + i + 5 + fm24_disp32(code + i + 1);
                 return i + 5;
             }
             if (op == 0xEB) {
@@ -254,7 +260,7 @@ static int decode_insn(const uint8_t *code, uint64_t va, Fm24Insn *out) {
              * consumed above), so the next instruction is at va+i+4. */
             out->branch_rel = true; out->branch_pos = i;
             out->branch_rel_len = 4;
-            out->branch_target = va + i + 4 + (int32_t)*(const int32_t *)(code + i);
+            out->branch_target = va + i + 4 + fm24_disp32(code + i);
             return i + 4;
         }
         /* 0F 00-0F 01, 0F 0D (path), 0F 18-0F 1F, 0F AE: modrm, group imm */
@@ -301,7 +307,7 @@ static int decode_insn(const uint8_t *code, uint64_t va, Fm24Insn *out) {
                 uint8_t base = sib & 7;
                 if (mod == 0 && base == 5) {
                     out->rip_relative = true; out->rip_disp_pos = i;
-                    out->rip_target = va + i + 4 + (int32_t)*(const int32_t *)(code + i);
+                    out->rip_target = va + i + 4 + fm24_disp32(code + i);
                     i += 4;
                 } else if (mod == 0) i += 1;
                 else if (mod == 1) i += 1;
@@ -309,7 +315,7 @@ static int decode_insn(const uint8_t *code, uint64_t va, Fm24Insn *out) {
             } else {
                 if (mod == 0 && rm == 5) {
                     out->rip_relative = true; out->rip_disp_pos = i;
-                    out->rip_target = va + i + 4 + (int32_t)*(const int32_t *)(code + i);
+                    out->rip_target = va + i + 4 + fm24_disp32(code + i);
                     i += 4;
                 } else if (mod == 0) i += 1;
                 else if (mod == 1) i += 1;

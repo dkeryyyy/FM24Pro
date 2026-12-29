@@ -1,6 +1,6 @@
 import shutil,zipfile,sys,pathlib,os,hashlib
 from pathlib import Path
-name='FM24Pro-0.1.0-macos-epic-arm64'
+name='FM24Pro-0.1.1-macos-epic-arm64'
 out=Path('artifacts')
 rows={
     '先读我.txt':'kit/先读我.txt',

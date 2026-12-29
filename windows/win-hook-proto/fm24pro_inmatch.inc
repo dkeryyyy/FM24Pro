@@ -65,7 +65,7 @@ static bool ui_mm_fielded(const uint32_t uid[11]) {
     pthread_mutex_lock(&pe_lock);
     for(int n=0;!match && n<PE_STREAMS && pe_db_team==ep_db;n++) {
         const PeState *state=&pe_streams[n].sides[PE_HUMAN];
-        if(!state->bound || !state->ready || !state->match || pe_streams[n].published!=state->match ||
+        if(pe_streams[n].replay || !state->bound || !state->ready || !state->match || pe_streams[n].published!=state->match ||
            state->board.team!=g_ui_team_id || state->board.career!=g_ui_career_id) continue;
         int i=0;
         while(i<11 && state->slots[i].uid==uid[i] && uid[i]!=UINT32_MAX &&

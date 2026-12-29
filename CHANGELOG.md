@@ -1,5 +1,11 @@
 # 版本记录
 
+## v0.1.1
+
+修复多次换人、换位后，赛后直接跳到进球片段可能与直播不一致的问题。补丁在同一游戏进程内保留最近 8 场可识别比赛的战术历史，按回放时间恢复双方无球站位和职责。退出游戏、缓存淘汰或无法识别比赛时，无法恢复这段历史。不会重建升级前的比赛，也不会改写比分或进球筛选。
+
+Seeking directly to a goal after several substitutions or positional swaps could show a different passage of play. The patch restores both teams’ out-of-possession positions and roles at the selected time. It keeps up to eight identifiable matches in memory within the same game process. Restarting the game, cache eviction or an unmatched fixture makes that history unavailable. Matches played before the update cannot be reconstructed. Scores and the goal filter are unchanged.
+
 ## v0.1.0 · 首次社区测试
 
 面向 Epic 版 FM24 24.4.2（2081827）的 Windows x64 和 Apple 芯片 Mac。两个平台各用独立的安装包，安装时从玩家本机的原版资源生成 47 份界面文件，另有 1 份图形配置。

@@ -65,7 +65,7 @@ class RoleArtTest(unittest.TestCase):
             nodes = [node for f in files for node in ET.parse(f).iter()]
             for ident in ('fmRN','rPAN','fmRP','fRI0','fRI1','fRT0','fRT1','fmSR','dude'):
                 self.assertEqual(sum(n.get('id') == ident for n in nodes), 1, ident)
-            self.assertTrue(any(n.get('id')=='skin_name' and n.get('value')=='fm24pro_010' for n in nodes))
+            self.assertTrue(any(n.get('id')=='skin_name' and n.get('value')=='fm24pro_011' for n in nodes))
             self.assertTrue(any(n.get('type')=='json' and n.get('value')=='true' for n in nodes))
 
 

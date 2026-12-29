@@ -1,4 +1,6 @@
-# FM24Pro 0.1.0 · macOS (Apple Silicon)
+# FM24Pro 0.1.1 · macOS (Apple Silicon)
+
+Back up the 0.1.0 User Data folder. Copy your test save and its matching .fmpro-* files from the old games folder into the new one. Each version has a separate directory. Use the 0.1.0 uninstall script to disable that version.
 
 **[中文](README.md) · English**
 
@@ -10,7 +12,7 @@ See [Feature Details (CN)](../../docs/features.md) first. Matches remain simulat
 
 ## Download & Compatibility
 
-Download `FM24Pro-0.1.0-macos-epic-arm64.zip` from GitHub **Releases → v0.1.0 → Assets** (do not download `Source code`). Extract the full folder and keep it intact. Everything runs from three double-clickable scripts (named `install.command`, `launch.command`, and `uninstall.command` in source `macos/kit/`, packaged with Chinese filenames in the player ZIP):
+Download `FM24Pro-0.1.1-macos-epic-arm64.zip` from GitHub **Releases → v0.1.1 → Assets** (do not download `Source code`). Extract the full folder and keep it intact. Everything runs from three double-clickable scripts (named `install.command`, `launch.command`, and `uninstall.command` in source `macos/kit/`, packaged with Chinese filenames in the player ZIP):
 
 | File | Purpose |
 | --- | --- |
@@ -32,11 +34,11 @@ Before installing, the tool verifies game signature, version, arm64 binary UUID,
 1. Confirm vanilla FM24 launches normally, then save and exit. Reserve ~1 GB of free space and place the extracted patch folder somewhere permanent (e.g. `Documents`).
 2. Double-click **安装补丁.command**. Terminal will scan for FM24 automatically. If multiple copies are found, enter the number; if none is found, drag `fm.app` (or the parent folder containing `fm.app` and `data`) into Terminal and press Enter. Steam users can locate it via **Manage → Browse local files**.
 3. Once installation succeeds, prepare your store client and double-click **启动补丁版.command**. Wait for Terminal to confirm the module loaded. If modules fail to load or the store relaunches vanilla FM24, exit immediately before touching saves.
-4. On first launch, go to **Preferences → Interface → Skin**, select **FM24Pro 0.1.0**, and reload. Verify both **In Possession** and **Out of Possession** editable pitches appear, open a role menu, and confirm trait icons and demo animations play. Clear skin cache if old panels persist.
+4. On first launch, go to **Preferences → Interface → Skin**, select **FM24Pro 0.1.1**, and reload. Verify both **In Possession** and **Out of Possession** editable pitches appear, open a role menu, and confirm trait icons and demo animations play. Clear skin cache if old panels persist.
 5. Start a new test save, or press **⌘⇧G** in Finder to open the folder below and **copy** a test save together with any matching `.fmpro-*` companion files into it. Load the copy explicitly via **Load Game** rather than clicking **Continue Last Game**.
 
 ```text
-~/Library/Application Support/FM24Pro/0.1.0/User Data/games
+~/Library/Application Support/FM24Pro/0.1.1/User Data/games
 ```
 
 **macOS "Unverified Developer" prompt**: Test builds are locally ad-hoc signed and not Apple-notarized. Verify the download source and SHA-256 first, then follow [Apple's guide](https://support.apple.com/en-us/guide/mac-help/mh40616/mac). The patch never asks for an admin password or disabling SIP.
@@ -66,7 +68,7 @@ FM24Pro never asks for your credentials. Never share login URLs, auth codes, or 
 The installer generates 47 UI XML files and 1 graphics config, installs 79 role demo animations and 52 trait icon files, and creates a separate locally re-signed app copy under:
 
 ```text
-~/Library/Application Support/FM24Pro/0.1.0/
+~/Library/Application Support/FM24Pro/0.1.1/
 ```
 
 Stock game data is read from your original installation directory; the patch library is loaded only when launching via `启动补丁版.command`. Keep your original game intact and do not double-click the copied `fm.app` directly.

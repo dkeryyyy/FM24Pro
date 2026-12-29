@@ -1,15 +1,22 @@
-# FM24Pro 0.1.0  ·  macOS 13+  ·  arm64
+# FM24Pro 0.1.1  ·  macOS 13+  ·  arm64
 set -euo pipefail
 umask 077
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 fail() { print -ru2 -- "FM24Pro · $*"; exit 1; }
 [[ -n "$HOME" && "$HOME" == /* && "$HOME" != / ]] || fail "没有找到用户主目录。"
-root="$HOME/Library/Application Support/FM24Pro/0.1.0"
+root="$HOME/Library/Application Support/FM24Pro/0.1.1"
 runtime="$root/Runtime"
 data_dir="$root/User Data"
-skin="$data_dir/skins/fm24pro_010"
+skin="$data_dir/skins/fm24pro_011"
 app="$runtime/fm.app"
-tag=FM24Pro-0.1.0
+tag=FM24Pro-0.1.1
+previous_version_notice() {
+    local old="$root:h/0.1.0"
+    if [[ -d "$old/Runtime" || -d "$old/User Data/skins/fm24pro_010" ]]; then
+        print "已保留 0.1.0 的独立目录。停用旧版请使用旧包的「卸载补丁.command」。"
+        print "使用旧档时，请将测试档和同名 .fmpro-* 文件一起复制到新版 User Data/games。"
+    fi
+}
 check_mac() {
     local system=$(/usr/bin/sw_vers -productVersion)
     [[ $(/usr/bin/uname -m) == arm64 && ${system%%.*} -ge 13 ]] || fail "需要 Apple 芯片 Mac 和 macOS 13 或更高版本。请以原生模式打开终端。"
@@ -74,7 +81,7 @@ archive_current() {
     if [[ -e "$runtime" || -e "$skin" ]]; then
         previous=$(/usr/bin/mktemp -d "$root/已停用-$(/bin/date +%Y%m%d-%H%M%S)-XXXXXXXX")
         if [[ -e "$runtime" ]]; then /bin/mv "$runtime" "$previous/Runtime" || return 1; fi
-        if [[ -e "$skin" ]] && ! /bin/mv "$skin" "$previous/fm24pro_010"; then
+        if [[ -e "$skin" ]] && ! /bin/mv "$skin" "$previous/fm24pro_011"; then
             if [[ -e "$previous/Runtime" ]]; then /bin/mv "$previous/Runtime" "$runtime"; fi
             return 1
         fi

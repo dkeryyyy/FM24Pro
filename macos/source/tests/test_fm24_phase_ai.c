@@ -486,6 +486,7 @@ static void settlement_from_kickoff(void) {
     assert(pe_enter(&scope, human.actor[1], PE_DECIDE, 0));
     assert(pe.match_board && pe.roles.count == 1 && pe.roles.rows[0].team == 120);
     assert(pe.revision->from == 11188 && !pe.pending && pe.ready);
+    assert(pe_frontier == 11547 && pe_latest->wait_xi && pe_latest->from == 11548);
     for (int i = 1; i < PE_XI; ++i) assert(pe.right[i] == 11u-i);
     pe_leave(&scope);
 
@@ -801,6 +802,278 @@ static void manager_changes(const char *path) {
     assert(!unlink(path));
 }
 
+/* Cambridge v Reading. Recreate the recorded masks and squad changes
+ * with synthetic identities, including different DB objects on reload. */
+enum { REPORT_DAY = (2027u << 16) | 327, SUB_TICK = 21778, WINNER = 23468 };
+static const unsigned goals[] = {1945, 3498, 13032, 21545, WINNER};
+static const uint32_t report_ip[] = {
+    1,4,0x200010,0x100010,8,128,0x200400,0x100400,2048,4096,0x102000
+};
+static TestTeam replay_home, replay_away;
+typedef struct {
+    unsigned right[PE_XI];
+    uint32_t oop[PE_XI], ai_manager_uid;
+    PeSnapshot states[2][PE_XI];
+} GoalState;
+static GoalState goal_states[5][2];
+
+static void report_teams(TestTeam *home, TestTeam *away, PePtr m, uint32_t day) {
+    static _Alignas(16) unsigned char payload[2][24], result[2][0x50];
+    unsigned n = m == unrelated;
+    memset(m, 0, sizeof fixture);
+    init_team(home, away, m, 777);
+    init_team(away, home, m, 120);
+    put32(m, 0x18, 0x5dc2d65b);
+    pe_set_ptr(m, 0x920, payload[n]);
+    pe_set_ptr(payload[n], 16, result[n]);
+    pe_set_ptr(result[n], 0, (PePtr)(fm_image + 0x5222090));
+    pe_set_ptr(result[n], 8, home->db);
+    pe_set_ptr(result[n], 16, away->db);
+    put32(result[n], 0x4c, day);
+    pe_set_ptr(m, 0xcdf8, away->team);
+    pe_set_ptr(m, 0xce10, away->team);
+    pe_set_ptr(home->db, 0x80, home->coach);
+    *(uintptr_t *)home->coach = fm_image + AI_MANAGER_VT;
+    *(uintptr_t *)(home->coach + 0x228) = fm_image + AI_PERSON_VT;
+}
+
+static void report_xi(TestTeam *away, bool late, uint32_t xi[PE_XI]) {
+    static const unsigned in[] = {[9]=15, [10]=13, [8]=11, [7]=12, [4]=17};
+    for (int i = 0; i < PE_XI; ++i) {
+        xi[i] = 12000 + (late && in[i] ? in[i] : (unsigned)i);
+        put32(away->person[i], 12, xi[i]);
+        unsigned slot = late && (i == 1 || i == 4) ? 5-i : i;
+        put32(away->manager[0], PE_SLOT + 0x48*i + 8, report_ip[slot]);
+    }
+}
+
+static Fm24TacticsRoleRecord report_role(unsigned i, unsigned phase, uint32_t pos, uint32_t uid) {
+    Fm24TacticsRoleMenu menu = fm24_tactics_role_menu(phase ? FM24_ROLE_RIGHT_PITCH :
+                                                       FM24_ROLE_LEFT_PITCH, pos, 2, phase ? 2 : 1);
+    assert(menu.count);
+    const Fm27Role *r = &fm27_roles[menu.rows[0]->role_index];
+    return (Fm24TacticsRoleRecord){.career=220992, .team=120, .slot=i+1, .phase=phase,
+        .position=pos, .uid=uid, .role_id=r->role_id, .role_mask=r->role_mask};
+}
+
+static void report_goal(unsigned goal, bool playback) {
+    TestTeam *away = playback ? &replay_away : &human, *home = playback ? &replay_home : &rival;
+    PePtr m = playback ? unrelated : fixture;
+    uint32_t xi[PE_XI];
+    report_xi(away, goals[goal] >= SUB_TICK, xi);
+    put32(m, 0x9d8, goals[goal]);
+    /* A later career coach must not rewrite the historical AI binding. */
+    put32(home->coach, 0x234, playback ? 99999999 : goal < 2 ? 1120 : 884970);
+    home->manager[0][0x1439] = goal < 3 ? 4 : 5;
+    put32(home->person[9], 12, goal < 3 ? 77709 : 77711);
+    human_before = *away;
+    rival_before = *home;
+    memcpy(fixture_before, m, sizeof fixture);
+    for (int k = 0; k < 2; ++k) {
+        int side = playback ? 1-k : k;  /* replay may enter on the AI */
+        TestTeam *t = side ? home : away;
+        PeScope scope;
+        assert(pe_enter_at(&scope, t->actor[2], PE_SOLVE, 0, true));
+        assert(pe.bound && pe.ready && pe.right[0] == 0 && pe.oop[0] == 1);
+        GoalState *expected = &goal_states[goal][side];
+        if (!playback) {
+            memcpy(expected->right, pe.right, sizeof pe.right);
+            memcpy(expected->oop, pe.oop, sizeof pe.oop);
+            expected->ai_manager_uid = pe.ai_manager_uid;
+            memcpy(expected->states, pe.states, sizeof pe.states);
+        }
+        assert(!!pe_active->replay == playback);
+        assert(!memcmp(pe.right, expected->right, sizeof pe.right));
+        assert(!memcmp(pe.oop, expected->oop, sizeof pe.oop));
+        assert(pe.ai_manager_uid == expected->ai_manager_uid);
+        for (int i = 0; i < PE_XI; ++i) {
+            assert(pe.board.uid[pe.right[i]] == pe_uid(t->actor[i]));
+            assert(pe.states[0][i].source_role);
+            assert((pe_u64(t->actor[i],0x17d0) & reserved) == (UINT64_C(10) << 50));
+            for (int ph = 0; ph < 2; ++ph) {
+                PeSnapshot *v = &pe.states[ph][i], *w = &expected->states[ph][i];
+                assert(v->source_role == w->source_role && v->pi == w->pi && v->manual == w->manual);
+                assert(pe_equal(&v->work, &w->work));
+            }
+        }
+        if (!side && goal == 4) {
+            assert(pe.match_board && pe.revision->from == SUB_TICK);
+            assert(pe.states[1][4].role.key && !strcmp(pe.states[1][4].role.key, "FullBack"));
+        }
+        if (playback) assert(!pe_frontier && !pe_latest->previous && !pe_latest->from);
+        pe_leave(&scope);
+        assert(!memcmp(away, &human_before, sizeof *away));
+        assert(!memcmp(home, &rival_before, sizeof *home));
+        assert(!memcmp(fixture_before, m, sizeof fixture));
+    }
+}
+
+static void *report_reader(void *actor) {
+    for (int n = 0; n < 128; ++n) {
+        PeScope scope;
+        assert(pe_enter(&scope, actor, PE_DECIDE, 0));
+        assert(pe_active->replay && pe.revision->from == SUB_TICK);
+        assert(pe_frontier == 500 && pe_latest->wait_xi && pe_latest->from == 501);
+        assert(!memcmp(pe.oop, goal_states[4][0].oop, sizeof pe.oop));
+        pe_leave(&scope);
+    }
+    return NULL;
+}
+
+static bool report_cached(unsigned day) {
+    bool cached = false;
+    pthread_mutex_lock(&pe_lock);
+    for (int i = 0; i < PE_HISTORY; ++i)
+        if (pe_history[i].key.day == day) {
+            assert(pe_history[i].latest && !pe_history[i].latest->wait_xi);
+            cached = true;
+        }
+    pthread_mutex_unlock(&pe_lock);
+    return cached;
+}
+
+static void report_replay(void) {
+    PeBoard first = {.career=220992, .team=120, .position={
+        1,4,0x200010,0x100010,8,0x200080,0x202000,0x100080,256,512,0x102000}};
+    Fm24TacticsRoleStore roles = {0};
+    uint32_t starters[PE_XI], late[PE_XI];
+    report_teams(&rival, &human, fixture, REPORT_DAY);
+    report_xi(&human, false, starters);
+    memcpy(first.uid, starters, sizeof starters);
+    first.uid[2] = starters[3];
+    first.uid[3] = starters[2];
+    for (int i = 0; i < PE_XI; ++i)
+        assert(fm24_tactics_role_put(&roles, report_role(i, 1, first.position[i], 0)));
+    pe_publish(human.db, &first, &roles);
+    for (unsigned i = 0; i < 4; ++i) report_goal(i, false);
+    report_xi(&human, true, late);
+    PeBoard last = first;
+    ImPairs pairs = {0};
+    assert(im_lineup(starters, late, first.uid, last.uid, &pairs));
+    Fm24TacticsRoleRecord row = report_role(4, 0, report_ip[1], starters[4]);
+    assert(fm24_tactics_role_put(&roles, row) && im_inherit_slot(&roles, row, starters, late));
+    assert(pe_publish_board(human.db, &last, &roles, true));
+    fm24_tactics_role_dispose(&roles);
+    PeScope scope;
+    /* Even an exact XI match behind the frontier cannot confirm a draft. */
+    report_teams(&replay_home, &replay_away, unrelated, REPORT_DAY);
+    pe_set_ptr(replay_away.team, 0x50, human.db);
+    report_xi(&replay_away, true, late);
+    put32(unrelated, 0x9d8, goals[2]);
+    assert(!pe_enter(&scope, replay_away.actor[2], PE_DECIDE, 0));
+    assert(pe_latest->wait_xi && pe_latest->from == goals[3]+1 && pe_frontier == goals[3]);
+    put32(fixture, 0x9d8, SUB_TICK);
+    assert(pe_enter(&scope, human.actor[1], PE_DECIDE, 0));
+    pe_leave(&scope);
+    report_goal(4, false);
+    engine_reset_board();
+    assert(!pe_latest && !pe_frontier);
+    put32((PePtr)fm_image, 0x528cc28, REPORT_DAY+1);
+    for (unsigned pass = 0; pass < 2; ++pass) {
+        report_teams(&replay_home, &replay_away, unrelated, REPORT_DAY | 0x400);
+        pe_publish(replay_away.db, &first, NULL);
+        if (!pass) report_goal(4, true);
+        else for (unsigned i = 0; i < 5; ++i) report_goal(i, true);
+        report_goal(2, true);
+        report_goal(4, true);
+        engine_reset_board();
+    }
+    /* A different seed or career must miss even with identical XIs,
+     * teams and date. A stale report cannot advance the live clock. */
+    for (int k = 0; k < 2; ++k) {
+        PeBoard other_board = first;
+        report_teams(&rival, &human, fixture, REPORT_DAY);
+        if (k) ++other_board.career;
+        else put32(fixture, 0x18, 12345);
+        pe_publish(human.db, &other_board, NULL);
+        put32(fixture, 0x9d8, goals[0]);
+        assert(!pe_enter(&scope, human.actor[2], PE_DECIDE, 0) && !pe_frontier);
+        engine_reset_board();
+    }
+    /* The same clubs and XI on a different date are not a replay. */
+    report_teams(&rival, &human, fixture, REPORT_DAY+1);
+    report_xi(&human, true, late);
+    pe_publish(human.db, &first, NULL);
+    put32(fixture, 0x9d8, WINNER);
+    assert(!pe_enter(&scope, human.actor[2], PE_DECIDE, 0));
+    engine_reset_board();
+    assert(!report_cached(REPORT_DAY+1));
+    /* With an active later fixture, a replay's matching XI must not
+     * acknowledge the actual pending substitution (even at higher ticks). */
+    report_teams(&rival, &human, fixture, REPORT_DAY+2);
+    report_teams(&replay_home, &replay_away, unrelated, REPORT_DAY);
+    pe_set_ptr(replay_away.team, 0x50, human.db);
+    report_xi(&human, false, starters);
+    report_xi(&replay_away, true, late);
+    put32(unrelated, 0x9d8, WINNER);
+    put32(fixture, 0x9d8, 500);
+    pe_publish(human.db, &first, NULL);
+    assert(pe_enter(&scope, human.actor[2], PE_DECIDE, 0));
+    pe_leave(&scope);
+    assert(pe_publish_board(human.db, &last, NULL, true));
+    pthread_t readers[2];
+    for (int i = 0; i < 2; ++i)
+        assert(!pthread_create(&readers[i], NULL, report_reader, replay_away.actor[2]));
+    for (int i = 0; i < 32; ++i) {
+        row.uid = 30000 + i;
+        Fm24TacticsRoleStore edit = {.rows=&row, .count=1};
+        assert(pe_publish_board(human.db, &last, &edit, true));
+    }
+    for (int i = 0; i < 2; ++i) assert(!pthread_join(readers[i], NULL));
+    engine_reset_board();
+    assert(report_cached(REPORT_DAY+2));
+    /* Fill the LRU, refresh the oldest fixture, then evict its neighbour. */
+    for (int i = 3; i <= PE_HISTORY; ++i) {
+        report_teams(&rival, &human, fixture, REPORT_DAY+i);
+        pe_publish(human.db, &first, NULL);
+        put32(fixture, 0x9d8, 4);
+        assert(pe_enter(&scope, human.actor[2], PE_DECIDE, 0));
+        pe_leave(&scope);
+        engine_reset_board();
+    }
+    assert(report_cached(REPORT_DAY) && report_cached(REPORT_DAY+2));
+    report_teams(&replay_home, &replay_away, unrelated, REPORT_DAY);
+    pe_publish(replay_away.db, &first, NULL);
+    report_goal(4, true);
+    engine_reset_board();
+    report_teams(&rival, &human, fixture, REPORT_DAY+PE_HISTORY+1);
+    pe_publish(human.db, &first, NULL);
+    put32(fixture, 0x9d8, 4);
+    assert(pe_enter(&scope, human.actor[2], PE_DECIDE, 0));
+    pe_leave(&scope);
+    engine_reset_board();
+    assert(report_cached(REPORT_DAY) && !report_cached(REPORT_DAY+2));
+    /* Rotate without a UI reset and then play the old report on a
+     * different stream while the new live fixture remains active. */
+    for (int i = 2; i <= 3; ++i) {
+        report_teams(&rival, &human, fixture, REPORT_DAY+PE_HISTORY+i);
+        if (i == 2) pe_publish(human.db, &first, NULL);
+        put32(fixture, 0x9d8, i == 2 ? 800 : 20);
+        assert(pe_enter(&scope, human.actor[2], PE_DECIDE, 0));
+        assert(pe_frontier == pe.tick);
+        pe_leave(&scope);
+    }
+    assert(report_cached(REPORT_DAY+PE_HISTORY+2));
+    report_teams(&replay_home, &replay_away, unrelated, REPORT_DAY+PE_HISTORY+2);
+    pe_set_ptr(replay_away.team, 0x50, human.db);
+    put32(unrelated, 0x9d8, 800);
+    assert(pe_enter(&scope, replay_away.actor[2], PE_DECIDE, 0));
+    assert(pe_active->replay && pe_frontier == 20);
+    pe_leave(&scope);
+    engine_reset_board();
+    /* Force the original full history out, including both AI changes. */
+    for (int i = 4; i < PE_HISTORY+4; ++i) {
+        report_teams(&rival, &human, fixture, REPORT_DAY+PE_HISTORY+i);
+        pe_publish(human.db, &first, NULL);
+        put32(fixture, 0x9d8, 8);
+        assert(pe_enter(&scope, human.actor[2], PE_DECIDE, 0));
+        pe_leave(&scope);
+        engine_reset_board();
+    }
+    assert(!report_cached(REPORT_DAY));
+    put32((PePtr)fm_image, 0x528cc28, 0);
+}
+
 static void check_log(void) {
     pe_summary();
     rewind(pe_log);
@@ -896,8 +1169,10 @@ int main(void) {
     check_log();
     assert(!fclose(pe_log));
     pe_log = NULL;
+    report_replay();
     all_preferences();
     assert(!rmdir(directory));
     free(image);
     puts("FM24 phase AI tests passed");
+    return 0;
 }

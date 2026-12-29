@@ -55,6 +55,28 @@ bash windows/build-package.sh
 
 输出在 `windows/artifacts/`。Windows 核心会写入 UTC 构建标识，安装器还会嵌入对应的 DLL 校验值。重复构建的 ZIP 摘要可能不同。测试、发布和卸载均使用同一个完整构建，不要混用文件。
 
+### Windows 离线回归
+
+在 Mac 上运行两个合成比赛测试。第一项使用 Epic 桥接入口，覆盖五人换人后的进球直跳、顺播、倒回、AI 先进入回放、无球队数据库链接和并发重置。第二项验证纯数值版本链、淘汰和待生效换人。两者都无需启动游戏。
+
+```sh
+set -e
+out=$(mktemp -d)
+for src in windows/tests/test_phase_*.c; do
+  bin="$out/$(basename "$src" .c)"
+  for mode in address,undefined thread leaks; do
+    set -- -std=c11 -O1 -g -UNDEBUG -pthread -Wall -Wextra -Werror -Wno-unused-function
+    if [ "$mode" = leaks ]; then
+      clang "$@" "$src" -o "$bin"
+      leaks --atExit -- "$bin"
+    else
+      clang "$@" -fsanitize="$mode" -fno-sanitize-recover=all "$src" -o "$bin"
+      "$bin"
+    fi
+  done
+done
+```
+
 ### Windows 安装回归
 
 在 Windows 11 测试机上完全退出 FM。从原版**复制** `fm.exe` 和 `data/game/` 下的两个原版资源包到全新的测试目录，保持相对结构。另建空白测试用户目录，在 `games` 和其他皮肤目录放入用于比对的假文件。将玩家 ZIP 完整解压到第三个目录。可以从 PowerShell 用下列入口验证。务必将两个示例路径换成测试副本。
