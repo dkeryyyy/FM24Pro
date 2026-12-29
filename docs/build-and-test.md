@@ -57,7 +57,7 @@ bash windows/build-package.sh
 
 ### Windows 离线回归
 
-在 Mac 上运行两个合成比赛测试。第一项使用 Epic 桥接入口，覆盖五人换人后的进球直跳、顺播、倒回、AI 先进入回放、无球队数据库链接和并发重置。第二项验证纯数值版本链、淘汰和待生效换人。两者都无需启动游戏。
+在 Mac 上运行两个合成比赛测试。第一项使用 Epic 桥接入口，覆盖五人换人后的进球直跳、顺播、倒回、AI 先进入回放、无球队数据库链接、未命中历史时的只读回退、损坏的 .fmr 文件、32 场和 4 MiB 上限以及并发重置。第二项验证纯数值版本链、淘汰和待生效换人。两者都无需启动游戏。
 
 ```sh
 set -e
@@ -72,10 +72,17 @@ for src in windows/tests/test_phase_*.c; do
     else
       clang "$@" -fsanitize="$mode" -fno-sanitize-recover=all "$src" -o "$bin"
       "$bin"
+      if [ "$(basename "$src")" = test_phase_sync.c ]; then
+        history=$(mktemp -d "$out/replay.XXXXXXXX")
+        "$bin" --write "$history"
+        "$bin" --read "$history"
+      fi
     fi
   done
 done
 ```
+
+`--write` 模拟一场有五次换人和换位的比赛，在退出时写出历史。`--read` 从另一个进程直接跳到末球，再倒回并核对双方职责。两端的 .fmr 文件仅供各自平台使用。Windows 通过生涯、球队和开场种子识别比赛，校验场上阵容，有对手数据库链接时再比对对方球队。只有核对过临场战术界面的阵容或有已生效临场调整的比赛才会写入。遇到未缓存的其他比赛，使用初始生涯战术，不确认正在进行的比赛中的换人。
 
 ### Windows 安装回归
 

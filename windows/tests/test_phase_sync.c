@@ -225,7 +225,9 @@ static void controller(void) {
         memcpy(ep_formation(stock)+0x38+0x48*i,masks+i,4);
         memcpy(ep_formation(copy)+0x38+0x48*i,masks+i,4);
     }
+    g_ui_oop_persist_dirty=g_ui_ip_slots_ready=true;
     ui_mm_prepare();
+    assert(!g_ui_oop_persist_dirty && !g_ui_ip_slots_ready);
     assert(ui_mm_ready() && g_ui_oop_persist_loaded && pe_latest && !mm.retry);
     left[5]=left[10]=-1;
     reject=2;
@@ -492,18 +494,160 @@ static void *report_reader(void *actor) {
     return NULL;
 }
 
-static void report_replay(void) {
+static const PeFixture report_key = {220992, 120, 0x5dc2d65b};
+
+static void report_cold(const PeBoard *first) {
+    /* Different uncached report, later tick, AI first. Neither a cold
+     * seek nor the following rewind can confirm this game's pending XI. */
+    PeRevision *pending = pe_latest;
+    PeAiRevision *opponent = pe_live.opponent;
+    uint32_t frontier = pe_frontier, from = pending->from, xi[PE_XI];
+    assert(pending->wait_xi && pending->previous && opponent);
+    report_teams(&replay_home, &replay_away, unrelated, false);
+    pe_set_ptr(replay_away.team, 0x50, human.db);
+    put32(unrelated, PE_OPENING_SEED, 991);
+    report_xi(&replay_away, false, xi);
+    put32(replay_home.coach, 0x104, 1120);
+    for (int i = 0; i < 2; ++i) {
+        put32(unrelated, 0x9e8, i ? goals[0] : WINNER);
+        for (int side = 1; side >= 0; --side) {
+            PeScope scope;
+            TestTeam *t = side ? &replay_home : &replay_away;
+            assert(pe_enter_at(&scope, t->actor[2], PE_SOLVE, 0, true));
+            assert(pe.ready && pe.bound && scope.changed && pe_active->baseline && !pe_active->replay);
+            if (side) assert(!pe.ai_revision && pe.ai_manager_uid == 1120);
+            else assert(pe.revision == pending->previous && !memcmp(&pe.board, first, sizeof *first));
+            pe_leave(&scope);
+        }
+        assert(pe_latest == pending && pending->wait_xi && pending->from == from);
+        assert(pe_frontier == frontier && pe_live.opponent == opponent && pe_live.key.opening == report_key.opening);
+    }
+    report_xi(&replay_away, true, xi);
+    put32(unrelated, 0x9e8, WINNER);
+    PeScope scope;
+    /* The bound stream can follow the substitutions but stays read-only. */
+    assert(pe_enter_at(&scope, replay_away.actor[2], PE_SOLVE, 0, true));
+    assert(scope.changed && pe_active->baseline && pe.revision == pending->previous);
+    pe_leave(&scope);
+    assert(pending->wait_xi && pending->from == from && pe_frontier == frontier);
+}
+
+static void report_files(const char *directory) {
+    PeDiskEntry files[PE_HISTORY+1];
+    assert(pe_file_list(files, false) == 1 && files[0].length < 8192);
+    char path[PATH_MAX], conflict[PATH_MAX];
+    assert(pe_path(path, files[0].name));
+    unsigned char bytes[8192];
+    size_t n = files[0].length;
+    FILE *f = fm_open(path, "rb");
+    assert(f && fread(bytes, 1, n, f) == n && !fclose(f));
+    PeFileHeader header;
+    memcpy(&header, bytes, sizeof header);
+    assert(header.humans == 2 && header.opponents == 2 && header.opponent == 777);
+    assert(pe_crc("123456789", 9) == 0xcbf43926);
+    pe_dispose_histories();
+    assert(!pe_latest && !pe_find_history(&report_key));
+    pe_replay_load(directory);
+    PeHistory *hit = pe_find_history(&report_key);
+    assert(hit && hit->latest->from == SUB_TICK && hit->opponent->manager == 884970);
+    assert(hit->opponent->previous && hit->opponent->previous->manager == 1120);
+    pe_replay_load(directory);
+    assert(pe_find_history(&report_key) == hit);
+    /* A second writer cannot replace this file with a different body. */
+    PePending *candidate = calloc(1, offsetof(PePending, header)+n);
+    assert(candidate);
+    candidate->header = header;
+    pe_write_history(candidate);
+    free(candidate);
+    unsigned char check[8192];
+    f = fm_open(path, "rb");
+    assert(f && fread(check, 1, n, f) == n && !fclose(f) && !memcmp(bytes, check, n));
+    PeFixture other = report_key;
+    ++other.career;
+    assert(!pe_find_history(&other));
+    pe_dispose_histories();
+
+    /* Reject corruption, truncation and a valid CRC with an invalid AI
+     * permutation. Partial chains must be freed. */
+    for (int i = 0; i < 3; ++i) {
+        unsigned char bad[8192];
+        memcpy(bad, bytes, n);
+        if (!i) bad[n-1] ^= 1;
+        if (i == 2) {
+            put32(bad, n-sizeof(PeFileAi)+offsetof(PeFileAi,right), PE_XI);
+            put32(bad, 0, pe_crc(bad+4, n-4));
+        }
+        size_t len = n - (i == 1);
+        f = fm_open(path, "wb");
+        assert(f && fwrite(bad, 1, len, f) == len && !fclose(f));
+        pe_replay_load(directory);
+        assert(!pe_find_history(&report_key));
+        pe_dispose_histories();
+    }
+    f = fm_open(path, "wb");
+    assert(f && fwrite(bytes, 1, n, f) == n && !fclose(f));
+    pe_replay_load(directory);
+    char leaf[PE_FILE_NAME];
+    ++header.kickoff;
+    pe_file_name(&header, leaf);
+    assert(pe_path(conflict, leaf));
+    f = fm_open(conflict, "wb");
+    assert(f && fwrite(bytes, 1, n, f) == n && !fclose(f));
+    pe_dispose_histories();
+    pe_replay_load(directory);
+    assert(!pe_find_history(&report_key) && !fm_unlink(conflict));
+    pe_dispose_histories();
+    pe_replay_load(directory);
+    assert(pe_find_history(&report_key));
+    printf("PASS Epic .fmr reload, %zu bytes, CRC, truncation, invalid AI, ambiguity, career isolation\n", n);
+}
+
+static void limits(const char *directory) {
+    pe_replay_load(directory);
+    PeDiskEntry files[PE_HISTORY+1];
+    char path[PATH_MAX], keep[PATH_MAX];
+    assert(pe_file_list(files, false) == 1 && pe_path(path, files[0].name) && !fm_unlink(path));
+    assert(pe_path(keep, "unrelated.fmr"));
+    FILE *f = fm_open(keep, "wb");
+    assert(f && !fclose(f));
+    for (int i = 0; i < 2; ++i) {
+        size_t size = i ? PE_FILE_LIMIT : 128;
+        size_t expected = i ? PE_DIRECTORY_LIMIT / size : PE_HISTORY;
+        for (size_t k = 0; k < expected+3; ++k) {
+            char name[PE_FILE_NAME];
+            pe_file_name(&(PeFileHeader){.seed=(uint32_t)k}, name);
+            assert(pe_path(path, name));
+            f = fm_open(path, "wb");
+            assert(f && !fseek(f, (long)size-1, SEEK_SET) && fputc(0, f) == 0 && !fclose(f));
+        }
+        assert(pe_file_list(files, true) == expected);
+        assert(pe_file_list(files, false) == expected);
+        for (size_t k = 0; k < expected; ++k)
+            assert(pe_path(path, files[k].name) && !fm_unlink(path));
+    }
+    assert(!fm_unlink(keep) && !fm_rmdir(directory));
+    pe_dispose_histories();
+    puts("PASS Epic 32 matches / 4 MiB, unrelated file retained");
+}
+
+static PeBoard report_board(void) {
     PeBoard first = {.career=220992, .team=120, .position={
         1,4,0x200010,0x100010,8,0x200080,0x202000,0x100080,256,512,0x102000}};
+    for (int i = 0; i < PE_XI; ++i) first.uid[i] = 12000+i;
+    first.uid[2] = 12003;
+    first.uid[3] = 12002;
+    return first;
+}
+
+static void report_replay(const char *directory, bool write_only) {
+    pe_replay_load(directory);
+    PeBoard first = report_board();
     Fm24TacticsRoleStore roles = {0};
     uint32_t starters[PE_XI], late[PE_XI];
     pe_enabled = true;
     pe_native = (PeNative){.allowed=test_allowed, .generate=test_generate, .convert=test_convert};
     report_teams(&rival, &human, fixture, false);
     report_xi(&human, false, starters);
-    memcpy(first.uid, starters, sizeof starters);
-    first.uid[2] = starters[3];
-    first.uid[3] = starters[2];
     for (int i = 0; i < PE_XI; ++i)
         assert(fm24_tactics_role_put(&roles, report_role(i, 1, first.position[i], 0)));
     pe_publish(human.db, &first, &roles);
@@ -517,6 +661,8 @@ static void report_replay(void) {
     assert(pe_publish_board(human.db, &last, &roles, true));
     fm24_tactics_role_dispose(&roles);
     PeScope scope;
+    report_cold(&first);
+    puts("PASS Epic cold report, nonzero projections, AI-first rewind, pending XI isolation");
     /* Even an exact XI match behind the frontier cannot confirm a draft. */
     report_teams(&replay_home, &replay_away, unrelated, false);
     pe_set_ptr(replay_away.team, 0x50, human.db);
@@ -530,6 +676,29 @@ static void report_replay(void) {
     assert(pe_enter(&scope, human.actor[1], PE_DECIDE, 0));
     pe_leave(&scope);
     report_goal(4, false);
+    if (write_only) {
+        pe_dispose_histories(); /* normal shutdown without final UI reset */
+        return;
+    }
+    pe_publish(NULL, NULL, NULL);
+    report_files(directory);
+    /* Same opening seed but the linked opponent is a different club. */
+    report_teams(&replay_home, &replay_away, unrelated, false);
+    pe_publish(replay_away.db, &first, NULL);
+    report_xi(&replay_away, false, starters);
+    put32(replay_home.db, 12, 778);
+    put32(unrelated, 0x9e8, goals[0]);
+    assert(pe_enter_at(&scope, replay_away.actor[2], PE_SOLVE, 0, true));
+    assert(scope.changed && pe_active->baseline && !pe_active->replay && !pe_frontier);
+    pe_leave(&scope);
+    /* Same report, incomplete historical XI. Retry once it settles. */
+    put32(replay_home.db, 12, 777);
+    put32(unrelated, 0x9e8, WINNER);
+    assert(pe_enter_at(&scope, replay_away.actor[2], PE_SOLVE, 0, true));
+    assert(scope.changed && pe_active->baseline && pe_active->replay && !pe_frontier);
+    pe_leave(&scope);
+    report_goal(4, true);
+    puts("PASS Epic opponent mismatch and same-tick XI recovery");
     pe_publish(NULL, NULL, NULL);
     for (int pass = 0; pass < 2; ++pass) {
         report_teams(&replay_home, &replay_away, unrelated, pass == 1);
@@ -573,16 +742,82 @@ static void report_replay(void) {
     assert(!pe_find_history(&(PeFixture){first.career, first.team, 0x5dc2d65b}));
     pthread_mutex_unlock(&pe_lock);
     pe_dispose_histories();
+    /* Cold reports above had no live UI confirmation. Only the original
+     * game should have reached disk. A verified live XI also qualifies
+     * without substitutions. */
+    pe_replay_load(directory);
+    PeDiskEntry files[PE_HISTORY+1];
+    assert(pe_file_list(files, false) == 1);
+    report_teams(&rival, &human, fixture, false);
+    put32(fixture, PE_OPENING_SEED, 321);
+    pe_publish(human.db, &first, NULL);
+    report_goal(0, false);
+    pe_original = 1;
+    ep_db = human.db;
+    g_ui_team_id = first.team;
+    g_ui_career_id = first.career;
+    assert(ui_mm_fielded(starters) && pe_live.registered);
+    pe_original = 0;
+    pe_publish(NULL, NULL, NULL);
+    assert(pe_file_list(files, false) == 2);
+    for (int i = 0; i < 2; ++i) {
+        PeHistory h = {0};
+        assert(pe_read_history(&files[i], &h));
+        if (h.key.opening == 321) {
+            char path[PATH_MAX];
+            assert(!h.latest->previous && pe_path(path, files[i].name) && !fm_unlink(path));
+        } else assert(h.key.opening == report_key.opening);
+        pe_free_history(&h);
+    }
+    pe_dispose_histories();
     puts("PASS Epic 5 goals, 5 subs, swaps, AI-first, no DB, rewind, scoped restore");
 }
 
-int main(void) {
+static void report_read(const char *directory) {
+    /* Run in a second process, with no in-memory oracle or original match. */
+    pe_replay_load(directory);
+    PeHistory *h = pe_find_history(&report_key);
+    assert(h && h->latest && h->latest->previous && h->opponent);
+    pe_enabled = true;
+    pe_native = (PeNative){.allowed=test_allowed, .generate=test_generate, .convert=test_convert};
+    PeBoard first = report_board();
+    report_teams(&replay_home, &replay_away, unrelated, false);
+    pe_publish(replay_away.db, &first, NULL);
+    for (int k = 0; k < 3; ++k) {
+        uint32_t xi[PE_XI];
+        report_xi(&replay_away, k != 1, xi);
+        put32(unrelated, 0x9e8, k == 1 ? goals[0] : WINNER);
+        for (int side = 1; side >= 0; --side) {
+            PeScope scope;
+            TestTeam *t = side ? &replay_home : &replay_away;
+            assert(pe_enter_at(&scope, t->actor[2], PE_SOLVE, 0, true));
+            assert(pe_active->replay == h && !pe_active->baseline && scope.changed);
+            if (side) assert(pe.ai_manager_uid == (k == 1 ? 1120u : 884970u));
+            else {
+                assert(pe.revision->from == (k == 1 ? 0u : SUB_TICK));
+                if (k != 1) assert(pe.states[1][4].source_role == report_role(4, 0, report_ip[1], xi[4]).role_id);
+            }
+            pe_leave(&scope);
+        }
+        assert(!pe_frontier && !pe_live.key.career);
+    }
+    pe_dispose_histories();
+    puts("PASS Epic fresh process, AI-first direct seek, rewind, inherited role");
+}
+
+int main(int argc, char **argv) {
+    if (argc == 3 && !strcmp(argv[1], "--write")) { report_replay(argv[2], true); return 0; }
+    if (argc == 3 && !strcmp(argv[1], "--read")) { report_read(argv[2]); return 0; }
+    assert(argc == 1);
     concurrent_entry();
     draft();
     rollback();
     controller();
     pi_roundtrip();
-    report_replay();
+    char directory[PATH_MAX];
+    assert(fm_testdir(directory));
+    report_replay(directory, false);
+    limits(directory);
     puts("PASS Epic entry locking, split XI, drag, red/undo, rollback, PI");
     return 0;
 }

@@ -21,4 +21,5 @@ esac
 if /usr/bin/pgrep -x fm >/dev/null; then exit 3; fi
 cd "$runtime"
 exec /usr/bin/open -n --env "DYLD_INSERT_LIBRARIES=$runtime/phase.dylib" "${extra[@]}" \
+    --env "FMPRO_REPLAY_DIR=$runtime:h/User Data/fmpro-replay-history" \
     --stdout /dev/null --stderr "$FMPRO_START_LOG" -a "$app" --args "$@" "--user_data_location=$runtime:h/User Data"

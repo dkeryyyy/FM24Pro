@@ -1979,6 +1979,21 @@ static void engine_carry_roles(const char *source, const char *dest) {
     fm24_tactics_role_dispose(&roles);
 }
 
+static void engine_prepare_history(void) {
+    /* The community launcher uses a separate, versioned User Data folder. */
+    const char *directory = getenv("FMPRO_REPLAY_DIR");
+    if (directory && *directory == '/') {
+        pe_replay_load(directory);
+        return;
+    }
+    const char *home = getenv("HOME");
+    if (!home || *home != '/') return;
+    char path[PATH_MAX];
+    int n = snprintf(path, sizeof path,
+        "%s/Library/Application Support/Sports Interactive/Football Manager 2024/fmpro-replay-history", home);
+    if (n > 0 && n < PATH_MAX) pe_replay_load(path);
+}
+
 static void engine_right_board(void) {
     if (inmatch_active || !pe_original || !right_editable || right_slot || !right_tactic ||
         !right_save_has_state || right_game != native_game() ||
@@ -1991,6 +2006,7 @@ static void engine_right_board(void) {
             board.position[i] = phase_u32(formation, 0x38 + 0x48 * i);
         }
     }
+    engine_prepare_history();
     pe_publish((PePtr)right_team, &board, &tactics_roles);
 }
 
@@ -2032,6 +2048,7 @@ static void engine_load_board(void) {
             pthread_mutex_unlock(&right_save_lock);
             Fm24TacticsRoleStore roles = {0};
             fm24_tactics_roles_load(save.path, &roles);
+            engine_prepare_history();
             pe_publish(team, &board, &roles);
             fm24_tactics_role_dispose(&roles);
         }

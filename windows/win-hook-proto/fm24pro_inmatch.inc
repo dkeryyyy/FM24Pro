@@ -65,12 +65,14 @@ static bool ui_mm_fielded(const uint32_t uid[11]) {
     pthread_mutex_lock(&pe_lock);
     for(int n=0;!match && n<PE_STREAMS && pe_db_team==ep_db;n++) {
         const PeState *state=&pe_streams[n].sides[PE_HUMAN];
-        if(pe_streams[n].replay || !state->bound || !state->ready || !state->match || pe_streams[n].published!=state->match ||
+        if(pe_read_only(&pe_streams[n]) || !state->bound || !state->ready || !state->match || pe_streams[n].published!=state->match ||
            state->board.team!=g_ui_team_id || state->board.career!=g_ui_career_id) continue;
         int i=0;
         while(i<11 && state->slots[i].uid==uid[i] && uid[i]!=UINT32_MAX &&
               !!uid[i]==!!state->slots[i].player) i++;
         match=i==11;
+        if(match && pe_live.key.career && pe_streams[n].opening==pe_live.key.opening)
+            pe_live.registered=true;
     }
     pthread_mutex_unlock(&pe_lock);
     return match;
@@ -225,6 +227,7 @@ static void ui_mm_prepare(void) {
             bool vacancy=false;
             for(int j=1;j<11;j++) vacancy|=!l.board.uid[j];
             if(vacancy || !atomic_load(&pe_db_team)) ui_mm_commit("initial");
+            else (void)ui_mm_fielded(l.board.uid); /* confirm the live session for archiving */
         }
     } else { md_dispose(&next); mm.retry=true; mm.copy=NULL; }
     mm.updating=false;

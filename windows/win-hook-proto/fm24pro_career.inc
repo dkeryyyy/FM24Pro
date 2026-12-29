@@ -276,6 +276,11 @@ static bool career_sync(void) {
     if(!career_override() && !career_path(g_ui_oop_base,sizeof g_ui_oop_base,event)) return false;
     const char *fixed_id=getenv("FM24PRO_CAREER_ID");
     if(!fixed_id || !*fixed_id) g_ui_career_id=w.id;
+    /* Preload once on the UI thread, before the first board publication.
+     * Save As and autosave generations share the same bounded directory. */
+    char replay[PATH_MAX];
+    int len=snprintf(replay,sizeof replay,"%s\\fmpro-replay-history",kTestRoot);
+    if(len>0 && (size_t)len<sizeof replay) pe_replay_load(replay);
     if(career_reset_required(career_ui,event)) {
         ui_mm_end();
         pe_publish(NULL,NULL,NULL);

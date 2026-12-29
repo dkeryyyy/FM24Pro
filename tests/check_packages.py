@@ -1,4 +1,4 @@
-"""Verify 0.1.1 archives without executing their contents. Standard library only."""
+"""Verify 0.1.2 archives without executing their contents. Standard library only."""
 import hashlib
 import plistlib
 from pathlib import Path
@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = 'FM24Pro-0.1.1-'
+PREFIX = 'FM24Pro-0.1.2-'
 COMMON = {'README.md', '先读我.txt', '功能说明.md', 'LICENSE',
           'THIRD_PARTY_NOTICES.md', 'licenses/Zstandard-LICENSE.txt'}
 MAC = {'安装补丁.command', '启动补丁版.command', '卸载补丁.command',
@@ -79,11 +79,23 @@ def verify(path, payload):
         manifests = (assets / 'SHA256SUMS').read_text(encoding='utf-8').splitlines()
         require(len(manifests) == 131, 'role assets count')
         if payload == MAC:
-            files = plistlib.loads(archive.read(path.stem+'/Files/ui.delta'))['files']
+            spec = plistlib.loads(archive.read(path.stem+'/Files/ui.delta'))
+            engine = archive.read(path.stem+'/Files/phase.dylib')
+            require(hashlib.sha256(engine).digest() == spec['engine'], 'Mac engine digest')
+            files = spec['files']
             require(len(files) == 179, 'Mac skin count')
             checks = {item['path']: item['sha'].hex() for item in files}
+            for script in ('common.zsh', 'boot.zsh'):
+                require(archive.read(path.stem+'/Files/'+script) ==
+                        (ROOT/'macos/kit'/script).read_bytes(), script)
         else:
             installer = archive.read(path.stem+'/FM24Pro.exe')
+            for marker in ('FM24Pro 0.1.2', 'fm24pro_012', '.fm24pro-012',
+                           '.fm24pro-011', '.fm24pro-010'):
+                require(marker.encode('utf-16-le') in installer, marker)
+            for lib in ('FMProCore.dll', 'winmm.dll'):
+                digest = hashlib.sha256(archive.read(path.stem+'/Files/'+lib)).hexdigest()
+                require(digest.encode('ascii') in installer, 'installer digest '+lib)
         for line in manifests:
             digest, relative = line.split('  ', 1)
             require(hashlib.sha256((assets / relative).read_bytes()).hexdigest() == digest, relative)

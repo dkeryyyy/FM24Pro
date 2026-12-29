@@ -35,7 +35,7 @@ def make(base, out, panels):
     def read(path):
         return ET.parse(out/path, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))).getroot()
     cfg=read('skin_config.xml')
-    for k,v in dict(name='FM24Pro 0.1.1',skin_name='fm24pro_011',version='0.1.1',author='FM24Pro',
+    for k,v in dict(name='FM24Pro 0.1.2',skin_name='fm24pro_012',version='0.1.2',author='FM24Pro',
                     description='有球与无球阵型、战术职责和个人训练',required_version='24.4.2').items():
         cfg.find(f"./string[@id='{k}']").set('value',v)
     s.dual._write(out/'skin_config.xml',cfg)

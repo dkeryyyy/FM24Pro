@@ -174,7 +174,10 @@ static bool pe_acquire(PeScope *scope,PePtr a,PePtr db,unsigned slot) {
      * Use no match or DB address as an archive identity. */
     PeFixture key={pe_latest->board.career,pe_latest->board.team,pe_word(match,PE_OPENING_SEED)};
     PeHistory *hit=pe_find_history(&key);
-    if(!hit && pe_live.key.career && memcmp(&key,&pe_live.key,sizeof key)) goto fail;
+    /* Epic has no calendar gate. An uncached, different seed still gets
+     * the original career board, never another game's live edits. */
+    bool baseline=!hit && (!key.opening ||
+        (pe_live.key.career && memcmp(&key,&pe_live.key,sizeof key)));
     PePtr human=NULL,starter=NULL;
     if(t50==db || t48==db) human=t;
     else if(o50==db || o48==db) human=o;
@@ -190,6 +193,7 @@ static bool pe_acquire(PeScope *scope,PePtr a,PePtr db,unsigned slot) {
             if(keeper && s->slots[0].player==keeper && ep_frame_read(keeper,PE_ACTOR_SIZE) && pe_uid(keeper)==s->slots[0].uid) human=s->team;
         }
         const PeRevision *r=hit?pe_revision_at(hit->latest,ep_frame.tick):pe_latest;
+        if(baseline) while(r->previous) r=r->previous;
         if(!human && ep_overlap(t,match,&r->board,&starter)>=10) human=t;
         if(!human) {
             starter=NULL;
@@ -197,18 +201,29 @@ static bool pe_acquire(PeScope *scope,PePtr a,PePtr db,unsigned slot) {
         }
     }
     if(!human || !pe_select_stream(match,human,PE_HUMAN)) goto fail;
+    if(hit && hit->opponent) {
+        PePtr other=ep_team_db(human==t?o:t);
+        if(other && hit->opponent->team && (!ep_frame_read(other,16) || pe_word(other,12)!=hit->opponent->team)) {
+            hit=NULL;
+            baseline=true;
+        }
+    }
     PeState *live=&pe_side[PE_HUMAN];
-    if(hit!=pe_active->replay || key.opening!=pe_active->opening ||
+    if(hit!=pe_active->replay || (!hit && baseline!=pe_active->baseline) || key.opening!=pe_active->opening ||
        live->match!=match || live->team!=human || live->opponent!=(human==t?o:t)) {
         pe_clear_opponent();
         *live=(PeState){0};
         pe_active->restart=false;
         pe_active->opening=key.opening;
         pe_active->replay=hit;
+        pe_active->baseline=baseline;
     }
     unsigned side=t==human?PE_HUMAN:PE_AI;
+    /* At a dead ball the XI may settle without advancing the clock.
+     * Retry a mismatched archive before borrowing the AI assignment. */
     if(side==PE_AI && (!pe_is_opponent(a,t,match) ||
-       (pe_active->replay && pe_side[PE_HUMAN].tick!=ep_frame.tick))) {
+       (pe_active->replay && pe_active->baseline) ||
+       (pe_read_only(pe_active) && pe_side[PE_HUMAN].tick!=ep_frame.tick))) {
         if(!starter) ep_overlap(human,match,NULL,&starter);
         if(!starter || pe_ptr(starter,0x1d8)!=t ||
            !ep_collect(PE_HUMAN,human,match,starter) ||

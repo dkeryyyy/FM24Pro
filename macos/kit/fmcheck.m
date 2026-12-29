@@ -130,7 +130,7 @@ int main(int argc,char **argv) {
             require([hash(load(file)) isEqual:row[@"sha"]], [@"功能文件校验失败  " stringByAppendingString:row[@"path"]]);
         }
         ZSTD_freeDCtx(ctx);
-        printf("FM24Pro 0.1.1 · %lu 个皮肤文件（含 79 个职责动图和 52 个图标文件）及功能库校验通过\n",(unsigned long)[spec[@"files"] count]);
+        printf("FM24Pro 0.1.2 · %lu 个皮肤文件（含 79 个职责动图和 52 个图标文件）及功能库校验通过\n",(unsigned long)[spec[@"files"] count]);
     }
     return 0;
 }

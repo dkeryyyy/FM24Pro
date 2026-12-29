@@ -20,9 +20,12 @@ typedef struct PeHistory {
     PeRevision *latest;
     PeAiRevision *opponent;
     uint64_t used;
+#ifdef FM24_EPIC_ENGINE
+    bool opening, registered; /* full first XI and live match UI confirmation */
+#endif
 } PeHistory;
 
-enum { PE_HISTORY = 8 };
+enum { PE_HISTORY = 32 };
 static PeHistory pe_live, pe_history[PE_HISTORY];
 #define pe_latest (pe_live.latest)
 static uint32_t pe_frontier;
@@ -56,6 +59,10 @@ static PeHistory *pe_find_history(const PeFixture *key) {
     return NULL;
 }
 
+#ifdef FM24_EPIC_ENGINE
+#include "fm24_phase_replay.h"
+#endif
+
 static void pe_archive(void) {
     if (pe_find_history(&pe_live.key)) {
         pe_free_history(&pe_live);
@@ -75,6 +82,9 @@ static void pe_archive(void) {
     PeHistory *dest = pe_history;
     for (int i = 1; i < PE_HISTORY; ++i)
         if (pe_history[i].used < dest->used) dest = &pe_history[i];
+#ifdef FM24_EPIC_ENGINE
+    pe_queue_history(&pe_live);
+#endif
     pe_free_history(dest);
     *dest = pe_live;
     dest->used = ++pe_sequence;

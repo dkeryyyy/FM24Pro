@@ -4701,7 +4701,7 @@ int fm24_bridge_init_ex(void) {
     if (!path_len || path_len>=MAX_PATH) strcpy(loaded_path,"unknown");
     ui_probe("FPORT CORE build=%s pid=%lu loaded=%s",FM24PRO_BUILD_ID,
              (unsigned long)GetCurrentProcessId(),loaded_path);
-    diag("FM24Pro 0.1.1 build=%s",FM24PRO_BUILD_ID);
+    diag("FM24Pro 0.1.2 build=%s",FM24PRO_BUILD_ID);
     diag("MATCH source=tactics p1_override=disabled");
     diag("init: observe_only=%d logs=%d user_root=%s",
          g_st.observe_only ? 1 : 0, logs_ok ? 1 : 0, kTestRoot);

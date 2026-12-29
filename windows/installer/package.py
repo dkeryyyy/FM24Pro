@@ -4,7 +4,7 @@ from pathlib import Path
 here=Path(__file__).resolve().parent
 src=here.parents[1]
 ui,core,out=[Path(p).resolve() for p in sys.argv[1:]]
-name='FM24Pro-0.1.1-windows-epic-x64'
+name='FM24Pro-0.1.2-windows-epic-x64'
 out.mkdir(parents=True,exist_ok=True)
 zip_path=out/(name+'.zip')
 payload={'FM24Pro.exe':ui/'FM24Pro.exe','Files/FMProCore.dll':core/'FMProCore.dll',

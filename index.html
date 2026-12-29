@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FM24Pro v0.1.1 · 社区下载 / Community downloads</title>
-  <meta name="description" content="FM24Pro v0.1.1 · Epic FM24 24.4.2 (2081827) · 双阶段战术 / Dual-phase tactics for Windows x64 and Apple Silicon Macs.">
+  <title>FM24Pro v0.1.2 · 社区下载 / Community downloads</title>
+  <meta name="description" content="FM24Pro v0.1.2 · Epic FM24 24.4.2 (2081827) · 双阶段战术 / Dual-phase tactics for Windows x64 and Apple Silicon Macs.">
   <style>
     :root { color-scheme: dark; font: 16px/1.65 system-ui,sans-serif; background: #0d1320; color: #f3f6fc }
     * { box-sizing: border-box }
@@ -32,28 +32,28 @@
   <header>
     <strong>FM24Pro</strong>
     <nav aria-label="安装说明 / Installation">
-      <a href="https://github.com/dkeryyyy/FM24Pro/blob/v0.1.1/README.md">中文指南</a>
-      <a href="https://github.com/dkeryyyy/FM24Pro/blob/v0.1.1/README.en.md" lang="en">English guide</a>
-      <a href="https://github.com/dkeryyyy/FM24Pro/releases/tag/v0.1.1">GitHub Release ↗</a>
+      <a href="https://github.com/dkeryyyy/FM24Pro/blob/v0.1.2/README.md">中文指南</a>
+      <a href="https://github.com/dkeryyyy/FM24Pro/blob/v0.1.2/README.en.md" lang="en">English guide</a>
+      <a href="https://github.com/dkeryyyy/FM24Pro/releases/tag/v0.1.2">GitHub Release ↗</a>
     </nav>
   </header>
   <main>
     <section>
-      <small>v0.1.1 · Epic FM24 24.4.2 (2081827)</small>
+      <small>v0.1.2 · Epic FM24 24.4.2 (2081827)</small>
       <h1>一套首发，两种阵型</h1>
       <p>分别设置有球与无球时的阵型和职责。</p>
       <p lang="en">Set separate formations and roles for play in and out of possession in FM24.</p>
     </section>
-    <a class="download" href="https://github.com/dkeryyyy/FM24Pro/releases/download/v0.1.1/FM24Pro-0.1.1-windows-epic-x64.zip">
-      Windows 11 · x64 ↓ <span>FM24Pro-0.1.1-windows-epic-x64.zip</span>
+    <a class="download" href="https://github.com/dkeryyyy/FM24Pro/releases/download/v0.1.2/FM24Pro-0.1.2-windows-epic-x64.zip">
+      Windows 11 · x64 ↓ <span>FM24Pro-0.1.2-windows-epic-x64.zip</span>
     </a>
-    <a class="download" href="https://github.com/dkeryyyy/FM24Pro/releases/download/v0.1.1/FM24Pro-0.1.1-macos-epic-arm64.zip">
-      macOS 13+ · Apple Silicon ↓ <span>FM24Pro-0.1.1-macos-epic-arm64.zip</span>
+    <a class="download" href="https://github.com/dkeryyyy/FM24Pro/releases/download/v0.1.2/FM24Pro-0.1.2-macos-epic-arm64.zip">
+      macOS 13+ · Apple Silicon ↓ <span>FM24Pro-0.1.2-macos-epic-arm64.zip</span>
     </a>
     <section>
       <nav aria-label="校验 / Verification">
-        <a href="https://github.com/dkeryyyy/FM24Pro/releases/download/v0.1.1/SHA256SUMS">SHA256SUMS</a>
-        <a href="https://github.com/dkeryyyy/FM24Pro/blob/v0.1.1/docs/verify-download.md">校验下载 / Verify download</a>
+        <a href="https://github.com/dkeryyyy/FM24Pro/releases/download/v0.1.2/SHA256SUMS">SHA256SUMS</a>
+        <a href="https://github.com/dkeryyyy/FM24Pro/blob/v0.1.2/docs/verify-download.md">校验下载 / Verify download</a>
       </nav>
       <p>请先备份存档和配套文件。升级前请阅读对应平台的安装说明。</p>
       <p lang="en">Back up your saves and companion files. Check the platform guide before upgrading.</p>
@@ -62,12 +62,12 @@
       <img src="assets/screens/tactics.jpg" alt="FM24Pro 有球和无球战术板 / In-possession and out-of-possession tactics">
     </section>
     <article>
-      <h2>v0.1.1 回放修复</h2>
-      <p>多人换人或换位后，直跳进球片段时会按当时的战术恢复双方无球站位和职责。历史仅在同一游戏进程内有效，最多保留 8 场可识别的比赛。重启游戏后清空。</p>
+      <h2>v0.1.2 回放修复</h2>
+      <p>修复 v0.1.1 在 Mac 上跨日首次打开未缓存战报时丢失战术投影的问题。两端都能在重启后读取独立的 .fmr 历史，最多 32 场、共 4 MiB。仅记录升级后新踢且能识别的比赛，不改原存档或 REC。</p>
     </article>
     <article lang="en">
-      <h2>Replay fix in v0.1.1</h2>
-      <p>Seeking to a goal after substitutions or positional swaps restores both teams’ off-ball shape and roles at that point in the match. History covers up to eight identifiable fixtures in the same game process and clears on restart.</p>
+      <h2>Replay fix in v0.1.2</h2>
+      <p>Fixes missing tactics in uncached Mac replays after advancing the date in v0.1.1. Both platforms now retain .fmr history across restarts, up to 32 matches and 4 MiB total. Only identifiable matches played after upgrading qualify. Saves and REC files are unchanged.</p>
     </article>
   </main>
   <footer>非官方单机补丁 · Unofficial single-player patch · <a href="https://github.com/dkeryyyy/FM24Pro">GitHub</a></footer>

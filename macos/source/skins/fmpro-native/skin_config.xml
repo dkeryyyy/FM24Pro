@@ -2,7 +2,7 @@
 	<string id="name" value="FMPro Native" />
 	<string id="author" value="FMPro" />
 	<string id="description" value="FM24Pro dual-phase tactics skin template (inherits stock FM24 skin)" />
-	<string id="version" value="0.1.1" />
+	<string id="version" value="0.1.2" />
 	<string id="skin_name" value="fmpro_native" />
 	<flags id="parent" value="fm" />
 	<string id="required_version" value="24.0.0" />

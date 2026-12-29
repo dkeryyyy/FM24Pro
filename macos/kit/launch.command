@@ -7,7 +7,7 @@ trap release_lock EXIT
 lock_root
 game=$(<"$runtime/game-path")
 channel=$(<"$runtime/store")
-print -r -- "FM24Pro 0.1.1  ·  $channel"
+print -r -- "FM24Pro 0.1.2  ·  $channel"
 verify_install "$runtime" "$skin" "$game"
 [[ -x "$runtime/boot.zsh" ]] || fail "缺少启动文件，请重新安装。"
 if [[ "${1:-}" == --verify ]]; then
@@ -59,4 +59,4 @@ for msg in "${markers[@]}"; do
     fi
 done
 (( missing == 0 )) || fail "未确认全部功能已加载。请勿覆盖存档。若商店重新打开了原版，请退出后在 Issues 反馈。"
-print "双阵型引擎、战术、训练和成长模块已加载。请在游戏内确认正在使用 FM24Pro 0.1.1 皮肤。"
+print "双阵型引擎、战术、训练和成长模块已加载。请在游戏内确认正在使用 FM24Pro 0.1.2 皮肤。"
